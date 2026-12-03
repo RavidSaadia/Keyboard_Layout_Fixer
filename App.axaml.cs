@@ -447,6 +447,7 @@ namespace KeyboardLayoutFixer
                 _settingsWindow.HotkeyChanged += OnHotkeyChanged;
                 _settingsWindow.CheckForUpdatesRequested += async (_, _) => await CheckForUpdatesAsync(manual: true);
                 _settingsWindow.LanguageSwitchRequested += (_, _) => SwitchLanguage();
+                _settingsWindow.FitToScreen();
                 _settingsWindow.Show();
             }
             else

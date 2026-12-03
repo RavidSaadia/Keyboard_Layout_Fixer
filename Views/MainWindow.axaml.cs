@@ -50,17 +50,13 @@ namespace KeyboardLayoutFixer.Views
         private const double PreferredWidth = 520;
         private const double PreferredHeight = 720;
 
-        protected override void OnOpened(EventArgs e)
-        {
-            base.OnOpened(e);
-            FitToScreen();
-        }
-
         /// <summary>
-        /// Fits the window inside the screen's working area (minus the taskbar) and centers it.
-        /// The cards scroll, so a shorter window loses nothing.
+        /// Sizes the window to fit the screen's working area (minus the taskbar) before it is shown.
+        /// It must run before Show(): resizing an already-open window that can't be resized
+        /// leaves its content at the old height, cutting off the footer buttons.
+        /// The cards scroll, so a shorter window loses nothing. CenterScreen then centers it.
         /// </summary>
-        private void FitToScreen()
+        public void FitToScreen()
         {
             var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
             if (screen == null) return;
@@ -70,10 +66,6 @@ namespace KeyboardLayoutFixer.Views
 
             Width = Math.Min(PreferredWidth, area.Width / scale * 0.95);
             Height = Math.Min(PreferredHeight, area.Height / scale * 0.92);
-
-            Position = new Avalonia.PixelPoint(
-                area.X + (int)((area.Width - Width * scale) / 2),
-                area.Y + (int)((area.Height - Height * scale) / 2));
         }
 
         // Parameterless constructor for XAML designer
