@@ -209,11 +209,11 @@
                     <!-- Perks -->
                     <StackPanel x:Name="PerksRow" Orientation="Horizontal" HorizontalAlignment="Center"
                                 Margin="0,18,0,24">
-                        <Path Width="12" Height="10" Stretch="Uniform" VerticalAlignment="Center"
+                        <Path Width="12" Height="10" Stretch="Uniform" VerticalAlignment="Center" FlowDirection="LeftToRight"
                               Stroke="#1FA971" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round"
                               Data="M 1,5 L 4.5,8.5 L 11,1.5"/>
                         <TextBlock Classes="perk" Text="{l:Tr Update.PerkFast}"/>
-                        <Path Width="12" Height="10" Margin="18,0,0,0" Stretch="Uniform" VerticalAlignment="Center"
+                        <Path Width="12" Height="10" Margin="18,0,0,0" Stretch="Uniform" VerticalAlignment="Center" FlowDirection="LeftToRight"
                               Stroke="#1FA971" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round"
                               Data="M 1,5 L 4.5,8.5 L 11,1.5"/>
                         <TextBlock Classes="perk" Text="{l:Tr Update.PerkSettings}"/>

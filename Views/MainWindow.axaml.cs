@@ -46,6 +46,36 @@ namespace KeyboardLayoutFixer.Views
             };
         }
 
+        // Preferred size (as in MainWindow.axaml); shrunk on screens too small for it
+        private const double PreferredWidth = 520;
+        private const double PreferredHeight = 720;
+
+        protected override void OnOpened(EventArgs e)
+        {
+            base.OnOpened(e);
+            FitToScreen();
+        }
+
+        /// <summary>
+        /// Fits the window inside the screen's working area (minus the taskbar) and centers it.
+        /// The cards scroll, so a shorter window loses nothing.
+        /// </summary>
+        private void FitToScreen()
+        {
+            var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+            if (screen == null) return;
+
+            var area = screen.WorkingArea;       // physical pixels
+            double scale = screen.Scaling;        // e.g. 1.5 at 150% display scaling
+
+            Width = Math.Min(PreferredWidth, area.Width / scale * 0.95);
+            Height = Math.Min(PreferredHeight, area.Height / scale * 0.92);
+
+            Position = new Avalonia.PixelPoint(
+                area.X + (int)((area.Width - Width * scale) / 2),
+                area.Y + (int)((area.Height - Height * scale) / 2));
+        }
+
         // Parameterless constructor for XAML designer
         public MainWindow()
         {
