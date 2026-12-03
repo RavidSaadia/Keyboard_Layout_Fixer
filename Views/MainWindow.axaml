@@ -1,7 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:KeyboardLayoutFixer.Services"
         x:Class="KeyboardLayoutFixer.Views.MainWindow"
-        Title="Keyboard Layout Fixer - Settings"
+        Title="{l:Tr Settings.WindowTitle}"
+        FlowDirection="{Binding FlowDirection, Source={x:Static l:Loc.Current}}"
         Height="720" Width="520"
         WindowStartupLocation="CenterScreen"
         CanResize="False"
@@ -31,6 +33,12 @@
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
 
+                        <!-- Language switch (shows the language you switch to) -->
+                        <Button DockPanel.Dock="Right" Classes="langPill"
+                                Content="{l:Tr Lang.SwitchTo}"
+                                Click="LanguageButton_Click"
+                                VerticalAlignment="Center" Margin="0,0,6,0"/>
+
                         <!-- Logo + Title -->
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
                             <Border Width="34" Height="34" CornerRadius="8"
@@ -43,7 +51,7 @@
                             <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
                                 <TextBlock Text="Keyboard Layout Fixer" Foreground="White"
                                            FontSize="15" FontWeight="600"/>
-                                <TextBlock Text="Settings" Foreground="{StaticResource MutedBlueGrayBrush}"
+                                <TextBlock Text="{l:Tr Settings.Subtitle}" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            FontSize="11.5" Margin="0,-1,0,0"/>
                             </StackPanel>
                         </StackPanel>
@@ -59,32 +67,31 @@
                         <Border Background="White" CornerRadius="10" Padding="24" Margin="20,8"
                                 BoxShadow="0 2 16 0 #10001446">
                             <StackPanel>
-                                <TextBlock FontSize="17" FontWeight="600" Margin="0,0,0,12">
+                                <TextBlock Text="{l:Tr Settings.HotkeyTitle}" FontSize="17" FontWeight="600" Margin="0,0,0,12">
                                     <TextBlock.Foreground>
                                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
                                             <GradientStop Color="#EB002C" Offset="0.01"/>
                                             <GradientStop Color="#FF6E1E" Offset="0.67"/>
                                         </LinearGradientBrush>
                                     </TextBlock.Foreground>
-                                    Global Hotkey
                                 </TextBlock>
 
-                                <TextBlock Text="Press the hotkey combination below to trigger text conversion:"
+                                <TextBlock Text="{l:Tr Settings.HotkeyIntro}"
                                            TextWrapping="Wrap" FontSize="13.5"
                                            Foreground="{StaticResource BodyTextBrush}"
                                            Margin="0,0,0,16"/>
 
-                                <!-- Hotkey Badge -->
+                                <!-- Hotkey Badge (key names always read left-to-right) -->
                                 <Border Background="{StaticResource PrimaryGradientBrush}"
                                         CornerRadius="20" Padding="28,10"
                                         HorizontalAlignment="Center" Margin="0,0,0,20">
-                                    <TextBlock x:Name="HotkeyDisplay" Text="Alt+Q"
+                                    <TextBlock x:Name="HotkeyDisplay" Text="Alt+Q" FlowDirection="LeftToRight"
                                                Foreground="White" FontSize="18" FontWeight="700"
                                                HorizontalAlignment="Center"/>
                                 </Border>
 
                                 <!-- Modifier Keys -->
-                                <TextBlock Text="Modifier Keys" FontWeight="600" FontSize="13"
+                                <TextBlock Text="{l:Tr Settings.ModifierKeys}" FontWeight="600" FontSize="13"
                                            Foreground="{StaticResource DarkNavyBrush}" Margin="0,0,0,10"/>
 
                                 <WrapPanel Margin="0,0,0,16">
@@ -95,7 +102,7 @@
                                 </WrapPanel>
 
                                 <!-- Key Selection -->
-                                <TextBlock Text="Key" FontWeight="600" FontSize="13"
+                                <TextBlock Text="{l:Tr Settings.Key}" FontWeight="600" FontSize="13"
                                            Foreground="{StaticResource DarkNavyBrush}" Margin="0,0,0,8"/>
                                 <ComboBox x:Name="KeyComboBox" Classes="custom"
                                           SelectionChanged="KeyComboBox_SelectionChanged"
@@ -107,29 +114,29 @@
                         <Border Background="White" CornerRadius="10" Padding="24" Margin="20,8"
                                 BoxShadow="0 2 16 0 #10001446">
                             <StackPanel>
-                                <TextBlock FontSize="17" FontWeight="600" Margin="0,0,0,12">
+                                <TextBlock Text="{l:Tr Settings.LimitTitle}" FontSize="17" FontWeight="600" Margin="0,0,0,12">
                                     <TextBlock.Foreground>
                                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
                                             <GradientStop Color="#EB002C" Offset="0.01"/>
                                             <GradientStop Color="#FF6E1E" Offset="0.67"/>
                                         </LinearGradientBrush>
                                     </TextBlock.Foreground>
-                                    Character Limit
                                 </TextBlock>
 
-                                <TextBlock Text="Maximum number of characters to process (0 = unlimited):"
+                                <TextBlock Text="{l:Tr Settings.LimitIntro}"
                                            TextWrapping="Wrap" FontSize="13.5"
                                            Foreground="{StaticResource BodyTextBrush}"/>
-                                <TextBlock Text="If the text exceeds this limit, the conversion will be aborted."
+                                <TextBlock Text="{l:Tr Settings.LimitHint}"
                                            FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            TextWrapping="Wrap" Margin="0,2,0,14"/>
 
                                 <DockPanel>
-                                    <TextBlock DockPanel.Dock="Left" Text="Limit:"
+                                    <TextBlock DockPanel.Dock="Left" Text="{l:Tr Settings.LimitLabel}"
                                                VerticalAlignment="Center" Margin="0,0,12,0"
                                                FontSize="13.5" FontWeight="600"
                                                Foreground="{StaticResource DarkNavyBrush}"/>
                                     <TextBox x:Name="CharLimitTextBox" Classes="custom" Text="200"
+                                             FlowDirection="LeftToRight"
                                              Width="120" HorizontalAlignment="Left"/>
                                 </DockPanel>
                             </StackPanel>
@@ -139,40 +146,39 @@
                         <Border Background="White" CornerRadius="10" Padding="24" Margin="20,8"
                                 BoxShadow="0 2 16 0 #10001446">
                             <StackPanel>
-                                <TextBlock FontSize="17" FontWeight="600" Margin="0,0,0,14">
+                                <TextBlock Text="{l:Tr Settings.BehaviorTitle}" FontSize="17" FontWeight="600" Margin="0,0,0,14">
                                     <TextBlock.Foreground>
                                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
                                             <GradientStop Color="#EB002C" Offset="0.01"/>
                                             <GradientStop Color="#FF6E1E" Offset="0.67"/>
                                         </LinearGradientBrush>
                                     </TextBlock.Foreground>
-                                    Behavior
                                 </TextBlock>
 
                                 <CheckBox x:Name="ReplaceCapsCheckBox"
-                                          Content="Convert uppercase (CAPS) letters" Margin="0,0,0,2"/>
-                                <TextBlock Text="When disabled, uppercase letters (A-Z) will be left as-is and only lowercase letters will be converted"
+                                          Content="{l:Tr Settings.ReplaceCaps}" Margin="0,0,0,2"/>
+                                <TextBlock Text="{l:Tr Settings.ReplaceCapsHint}"
                                            FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            Margin="30,0,0,16" TextWrapping="Wrap"/>
 
                                 <CheckBox x:Name="SwitchLanguageCheckBox"
-                                          Content="Switch keyboard language after conversion" Margin="0,0,0,2"/>
-                                <TextBlock Text="Automatically presses Alt+Shift after converting text, so your keyboard switches to the correct language"
+                                          Content="{l:Tr Settings.SwitchLanguage}" Margin="0,0,0,2"/>
+                                <TextBlock Text="{l:Tr Settings.SwitchLanguageHint}"
                                            FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            Margin="30,0,0,16" TextWrapping="Wrap"/>
 
                                 <CheckBox x:Name="RunAtStartupCheckBox"
-                                          Content="Run at Windows startup" Margin="0,0,0,2"/>
-                                <TextBlock Text="Automatically start the application when you log in to Windows"
+                                          Content="{l:Tr Settings.RunAtStartup}" Margin="0,0,0,2"/>
+                                <TextBlock Text="{l:Tr Settings.RunAtStartupHint}"
                                            FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            Margin="30,0,0,16" TextWrapping="Wrap"/>
 
                                 <CheckBox x:Name="AutoUpdateCheckBox"
-                                          Content="Check for updates automatically" Margin="0,0,0,2"/>
-                                <TextBlock Text="Checks GitHub for a newer version at startup and once a day, and asks before installing"
+                                          Content="{l:Tr Settings.AutoUpdate}" Margin="0,0,0,2"/>
+                                <TextBlock Text="{l:Tr Settings.AutoUpdateHint}"
                                            FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            Margin="30,0,0,12" TextWrapping="Wrap"/>
-                                <Button Content="Check for updates now" Classes="outline"
+                                <Button Content="{l:Tr Settings.CheckUpdatesNow}" Classes="outline"
                                         Click="CheckUpdatesButton_Click" Margin="30,0,0,0"/>
                             </StackPanel>
                         </Border>
@@ -181,52 +187,50 @@
                         <Border Background="White" CornerRadius="10" Padding="24" Margin="20,8"
                                 BoxShadow="0 2 16 0 #10001446">
                             <StackPanel>
-                                <TextBlock FontSize="17" FontWeight="600" Margin="0,0,0,8">
+                                <TextBlock Text="{l:Tr Settings.MixedTitle}" FontSize="17" FontWeight="600" Margin="0,0,0,8">
                                     <TextBlock.Foreground>
                                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
                                             <GradientStop Color="#EB002C" Offset="0.01"/>
                                             <GradientStop Color="#FF6E1E" Offset="0.67"/>
                                         </LinearGradientBrush>
                                     </TextBlock.Foreground>
-                                    Mixed Text Handling
                                 </TextBlock>
 
-                                <TextBlock Text="Choose how to handle text containing both Hebrew and English:"
+                                <TextBlock Text="{l:Tr Settings.MixedIntro}"
                                            TextWrapping="Wrap" FontSize="13.5"
                                            Foreground="{StaticResource BodyTextBrush}" Margin="0,0,0,14"/>
 
                                 <RadioButton x:Name="ToggleAllRadio"
-                                             Content="Toggle All" GroupName="MixedMode" Margin="0,0,0,2"/>
-                                <TextBlock Text="Convert English &#x2192; Hebrew AND Hebrew &#x2192; English simultaneously"
+                                             Content="{l:Tr Settings.ToggleAll}" GroupName="MixedMode" Margin="0,0,0,2"/>
+                                <TextBlock Text="{l:Tr Settings.ToggleAllHint}"
                                            FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            Margin="30,0,0,12" TextWrapping="Wrap"/>
 
                                 <RadioButton x:Name="EnglishToHebrewRadio"
-                                             Content="English to Hebrew Only" GroupName="MixedMode" Margin="0,0,0,2"/>
-                                <TextBlock Text="Convert only English characters, leave Hebrew unchanged"
+                                             Content="{l:Tr Settings.EnToHe}" GroupName="MixedMode" Margin="0,0,0,2"/>
+                                <TextBlock Text="{l:Tr Settings.EnToHeHint}"
                                            FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            Margin="30,0,0,12" TextWrapping="Wrap"/>
 
                                 <RadioButton x:Name="HebrewToEnglishRadio"
-                                             Content="Hebrew to English Only" GroupName="MixedMode" Margin="0,0,0,2"/>
-                                <TextBlock Text="Convert only Hebrew characters, leave English unchanged"
+                                             Content="{l:Tr Settings.HeToEn}" GroupName="MixedMode" Margin="0,0,0,2"/>
+                                <TextBlock Text="{l:Tr Settings.HeToEnHint}"
                                            FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            Margin="30,0,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
 
                         <!-- HOW IT WORKS CARD -->
-                        <Border Background="#F7F8FA" CornerRadius="10" Padding="24" Margin="20,8,20,20"
+                        <Border Background="#F7F8FA" CornerRadius="10" Padding="24" Margin="20,8"
                                 BoxShadow="0 2 16 0 #10001446">
                             <StackPanel>
-                                <TextBlock FontSize="17" FontWeight="600" Margin="0,0,0,14">
+                                <TextBlock Text="{l:Tr Settings.HowTitle}" FontSize="17" FontWeight="600" Margin="0,0,0,14">
                                     <TextBlock.Foreground>
                                         <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
                                             <GradientStop Color="#EB002C" Offset="0.01"/>
                                             <GradientStop Color="#FF6E1E" Offset="0.67"/>
                                         </LinearGradientBrush>
                                     </TextBlock.Foreground>
-                                    How It Works
                                 </TextBlock>
 
                                 <StackPanel>
@@ -237,7 +241,7 @@
                                                        FontWeight="700"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="Select text (or leave nothing selected to convert entire textbox)"
+                                        <TextBlock Text="{l:Tr Settings.HowStep1}"
                                                    TextWrapping="Wrap" FontSize="13.5" VerticalAlignment="Center"
                                                    Foreground="{StaticResource BodyTextBrush}" MaxWidth="370"/>
                                     </StackPanel>
@@ -248,7 +252,7 @@
                                                        FontWeight="700"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="Press the hotkey" VerticalAlignment="Center"
+                                        <TextBlock Text="{l:Tr Settings.HowStep2}" VerticalAlignment="Center"
                                                    FontSize="13.5" Foreground="{StaticResource BodyTextBrush}"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal">
@@ -258,11 +262,37 @@
                                                        FontWeight="700"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="The text will be automatically converted and replaced"
+                                        <TextBlock Text="{l:Tr Settings.HowStep3}"
                                                    TextWrapping="Wrap" FontSize="13.5" VerticalAlignment="Center"
                                                    Foreground="{StaticResource BodyTextBrush}" MaxWidth="370"/>
                                     </StackPanel>
                                 </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- TRY IT CARD -->
+                        <Border Background="White" CornerRadius="10" Padding="24" Margin="20,8,20,20"
+                                BoxShadow="0 2 16 0 #10001446">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Settings.TryTitle}" FontSize="17" FontWeight="600" Margin="0,0,0,12">
+                                    <TextBlock.Foreground>
+                                        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                            <GradientStop Color="#EB002C" Offset="0.01"/>
+                                            <GradientStop Color="#FF6E1E" Offset="0.67"/>
+                                        </LinearGradientBrush>
+                                    </TextBlock.Foreground>
+                                </TextBlock>
+
+                                <TextBlock Text="{l:Tr Settings.TryIntro}"
+                                           TextWrapping="Wrap" FontSize="13.5"
+                                           Foreground="{StaticResource BodyTextBrush}" Margin="0,0,0,12"/>
+
+                                <TextBox x:Name="TryTextBox" Classes="custom"
+                                         Watermark="{l:Tr Settings.TryPlaceholder}"
+                                         AcceptsReturn="True" TextWrapping="Wrap"
+                                         MinHeight="64" MaxHeight="140" Margin="0,0,0,12"/>
+                                <Button Content="{l:Tr Settings.TryConvert}" Classes="outline"
+                                        Click="TryConvertButton_Click"/>
                             </StackPanel>
                         </Border>
 
@@ -273,16 +303,23 @@
                 <Border Grid.Row="3" Background="{StaticResource DarkNavyBrush}"
                         CornerRadius="0,0,12,12">
                     <DockPanel Margin="20,0">
-                        <TextBlock x:Name="VersionText" DockPanel.Dock="Left"
+                        <TextBlock x:Name="VersionText" DockPanel.Dock="Left" FlowDirection="LeftToRight"
                                    VerticalAlignment="Center"
                                    Foreground="{StaticResource MutedBlueGrayBrush}"
                                    FontSize="12"/>
 
+                        <!-- Shown for a moment after Apply -->
+                        <TextBlock x:Name="AppliedNote" DockPanel.Dock="Left" IsVisible="False"
+                                   Text="{l:Tr Settings.Applied}" VerticalAlignment="Center"
+                                   Margin="12,0,0,0" FontSize="12" FontWeight="600" Foreground="#4CD38A"/>
+
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                                     VerticalAlignment="Center">
-                            <Button Content="Cancel" Classes="secondary"
-                                    Click="CancelButton_Click" Margin="0,0,10,0"/>
-                            <Button Content="Save" Classes="primary"
+                            <Button Content="{l:Tr Settings.Cancel}" Classes="secondary"
+                                    Click="CancelButton_Click" Margin="0,0,8,0"/>
+                            <Button Content="{l:Tr Settings.Apply}" Classes="secondary"
+                                    Click="ApplyButton_Click" Margin="0,0,8,0"/>
+                            <Button Content="{l:Tr Settings.Save}" Classes="primary"
                                     Click="SaveButton_Click"/>
                         </StackPanel>
                     </DockPanel>

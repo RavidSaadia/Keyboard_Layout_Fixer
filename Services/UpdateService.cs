@@ -111,7 +111,7 @@ namespace KeyboardLayoutFixer.Services
         public async Task InstallAsync(UpdateInfo update, IProgress<double>? progress = null)
         {
             string exePath = Environment.ProcessPath
-                ?? throw new UpdateException("Could not determine the application's location.");
+                ?? throw new UpdateException(Loc.Get("UpdateError.NoLocation"));
             string newPath = exePath + ".new";
             string oldPath = exePath + ".old";
             string downloadBase = $"{RepoUrl}/releases/download/{update.Tag}/";
@@ -150,7 +150,7 @@ namespace KeyboardLayoutFixer.Services
                 }
 
                 if (!string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase))
-                    throw new UpdateException("The downloaded file is corrupted (checksum mismatch).");
+                    throw new UpdateException(Loc.Get("UpdateError.Checksum"));
 
                 _log("Checksum verified");
             }
@@ -160,8 +160,8 @@ namespace KeyboardLayoutFixer.Services
                 TryDelete(newPath);
                 if (ex is UpdateException) throw;
                 if (ex is UnauthorizedAccessException)
-                    throw new UpdateException("No permission to write to the application's folder.", ex);
-                throw new UpdateException($"Download failed: {ex.Message}", ex);
+                    throw new UpdateException(Loc.Get("UpdateError.NoPermission"), ex);
+                throw new UpdateException(Loc.Get("UpdateError.Download", ex.Message), ex);
             }
 
             // 3. Swap: rename running exe away, move new one into place; roll back on failure
@@ -183,7 +183,7 @@ namespace KeyboardLayoutFixer.Services
             {
                 _log($"Update swap failed: {ex}");
                 TryDelete(newPath);
-                throw new UpdateException($"Could not replace the application file: {ex.Message}", ex);
+                throw new UpdateException(Loc.Get("UpdateError.Replace", ex.Message), ex);
             }
 
             _log($"Installed {update.Tag}, starting new version");

@@ -53,10 +53,20 @@ namespace KeyboardLayoutFixer.Models
         public bool AutoUpdate { get; set; } = true;
 
         /// <summary>
+        /// UI language ("en" or "he"). Null until chosen; then set from the Windows display language.
+        /// </summary>
+        public string? Language { get; set; }
+
+        /// <summary>
         /// Validates settings and resets invalid values to defaults
         /// </summary>
         public void Validate()
         {
+            if (!Services.Loc.IsSupported(Language))
+            {
+                Language = null;
+            }
+
             if (HotkeyModifiers == HotkeyModifiers.None)
             {
                 HotkeyModifiers = HotkeyModifiers.Alt;

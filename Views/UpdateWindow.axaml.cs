@@ -55,7 +55,7 @@ namespace KeyboardLayoutFixer.Views
                 await _updater.InstallAsync(_update, progress);
 
                 _installed = true;
-                ProgressText.Text = "Done! Restarting…";
+                ProgressText.Text = Loc.Get("Update.Done");
                 DownloadProgress.Value = 100;
                 await Task.Delay(600);
                 _installing = false;
@@ -67,7 +67,7 @@ namespace KeyboardLayoutFixer.Views
             }
             catch (Exception ex)
             {
-                ShowError($"Something went wrong: {ex.Message}");
+                ShowError(Loc.Get("Update.Unexpected", ex.Message));
             }
         }
 
@@ -92,8 +92,8 @@ namespace KeyboardLayoutFixer.Views
         private void ShowProgress(double fraction)
         {
             _installing = true;
-            HeadlineText.Text = "Updating…";
-            SubtitleText.Text = "Hang tight, this only takes a moment.";
+            HeadlineText.Text = Loc.Get("Update.Updating");
+            SubtitleText.Text = Loc.Get("Update.HangTight");
             PerksRow.IsVisible = false;
             ProgressPanel.IsVisible = true;
             Footer.IsVisible = false;
@@ -101,7 +101,7 @@ namespace KeyboardLayoutFixer.Views
 
             int percent = (int)Math.Round(Math.Clamp(fraction, 0, 1) * 100);
             DownloadProgress.Value = percent;
-            ProgressText.Text = percent < 100 ? $"Downloading… {percent}%" : "Installing…";
+            ProgressText.Text = percent < 100 ? Loc.Get("Update.Downloading", percent) : Loc.Get("Update.Installing");
         }
 
         private void ShowError(string message)
@@ -109,8 +109,8 @@ namespace KeyboardLayoutFixer.Views
             _installing = false;
             HeroArrow.IsVisible = false;
             HeroError.IsVisible = true;
-            HeadlineText.Text = "Update didn't finish";
-            SubtitleText.Text = $"{message}\nYour current version still works. You can grab the new one from GitHub.";
+            HeadlineText.Text = Loc.Get("Update.FailedTitle");
+            SubtitleText.Text = Loc.Get("Update.FailedBody", message);
             VersionRow.IsVisible = false;
             PerksRow.IsVisible = false;
             ProgressPanel.IsVisible = false;
@@ -120,7 +120,7 @@ namespace KeyboardLayoutFixer.Views
             ManualButton.IsVisible = true;
             ManualButton.Classes.Remove("ghost");
             ManualButton.Classes.Add("cta");
-            LaterButton.Content = "Close";
+            LaterButton.Content = Loc.Get("Common.Close");
             SubtitleText.Margin = new Avalonia.Thickness(28, 6, 28, 24);
         }
 

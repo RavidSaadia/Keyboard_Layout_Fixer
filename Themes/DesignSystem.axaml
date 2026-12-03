@@ -28,7 +28,8 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <StackPanel Orientation="Horizontal">
-                    <Border x:Name="checkBorder" Width="20" Height="20"
+                    <!-- LeftToRight: the ✓ must not be mirrored in Hebrew (right-to-left) -->
+                    <Border x:Name="checkBorder" Width="20" Height="20" FlowDirection="LeftToRight"
                             CornerRadius="5" BorderThickness="1.5"
                             BorderBrush="{StaticResource BorderGrayBrush}"
                             Background="White" VerticalAlignment="Center">
@@ -156,8 +157,15 @@
         <Setter Property="CornerRadius" Value="20"/>
     </Style>
 
-    <Style Selector="Button.primary:pointerover">
+    <!-- The Fluent theme restyles the template part on hover/press, so target it directly -->
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{StaticResource ButtonGradientHoverBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ButtonGradientHoverBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
     </Style>
 
     <Style Selector="Button.primary:pressed">
@@ -177,13 +185,45 @@
         <Setter Property="CornerRadius" Value="20"/>
     </Style>
 
-    <Style Selector="Button.secondary:pointerover">
+    <!-- The Fluent theme restyles the template part on hover/press, so target it directly -->
+    <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#1AFFFFFF"/>
         <Setter Property="BorderBrush" Value="White"/>
         <Setter Property="Foreground" Value="White"/>
     </Style>
 
-    <Style Selector="Button.secondary:pressed">
-        <Setter Property="Opacity" Value="0.85"/>
+    <Style Selector="Button.secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#26FFFFFF"/>
+        <Setter Property="BorderBrush" Value="White"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <!-- Language switch pill in the dark title bar -->
+    <Style Selector="Button.langPill">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="600"/>
+        <Setter Property="Padding" Value="12,4"/>
+        <Setter Property="MinWidth" Value="64"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="#6680AA"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="CornerRadius" Value="12"/>
+    </Style>
+
+    <!-- The Fluent theme restyles the template part on hover/press, so target it directly -->
+    <Style Selector="Button.langPill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#1AFFFFFF"/>
+        <Setter Property="BorderBrush" Value="White"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <Style Selector="Button.langPill:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#26FFFFFF"/>
+        <Setter Property="BorderBrush" Value="White"/>
+        <Setter Property="Foreground" Value="White"/>
     </Style>
 
     <!-- Outlined Button for light (white card) backgrounds -->
@@ -225,8 +265,13 @@
         <Setter Property="Padding" Value="0"/>
     </Style>
 
-    <Style Selector="Button.closeBtn:pointerover">
+    <Style Selector="Button.closeBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="#E81123"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <Style Selector="Button.closeBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#C50F1F"/>
         <Setter Property="Foreground" Value="White"/>
     </Style>
 

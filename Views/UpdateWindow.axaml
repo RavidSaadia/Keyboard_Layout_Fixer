@@ -1,7 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:KeyboardLayoutFixer.Services"
         x:Class="KeyboardLayoutFixer.Views.UpdateWindow"
-        Title="Keyboard Layout Fixer - Update available"
+        Title="{l:Tr Update.WindowTitle}"
+        FlowDirection="{Binding FlowDirection, Source={x:Static l:Loc.Current}}"
         Width="440" SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
         CanResize="False"
@@ -179,17 +181,17 @@
                                  HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,18,0,0"/>
                     </Grid>
 
-                    <TextBlock x:Name="HeadlineText" Text="A new version is ready!"
+                    <TextBlock x:Name="HeadlineText" Text="{l:Tr Update.Headline}"
                                HorizontalAlignment="Center" Margin="24,12,24,0"
                                FontSize="21" FontWeight="700" Foreground="{StaticResource Navy}"/>
                     <TextBlock x:Name="SubtitleText"
-                               Text="Fresh improvements are waiting for you."
+                               Text="{l:Tr Update.Subtitle}"
                                HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                                Margin="28,6,28,0" FontSize="13.5" Foreground="#5A6B8C"/>
 
-                    <!-- Version pills: current → new -->
+                    <!-- Version pills: current → new (always left-to-right, like the version numbers) -->
                     <StackPanel x:Name="VersionRow" Orientation="Horizontal" HorizontalAlignment="Center"
-                                Margin="0,18,0,0">
+                                FlowDirection="LeftToRight" Margin="0,18,0,0">
                         <Border CornerRadius="14" Padding="14,6" Background="#EEF1F6">
                             <TextBlock x:Name="CurrentVersionText" Text="v1.0.0"
                                        FontSize="13" FontWeight="600" Foreground="#7A88A6"/>
@@ -210,11 +212,11 @@
                         <Path Width="12" Height="10" Stretch="Uniform" VerticalAlignment="Center"
                               Stroke="#1FA971" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round"
                               Data="M 1,5 L 4.5,8.5 L 11,1.5"/>
-                        <TextBlock Classes="perk" Text="Takes a few seconds"/>
+                        <TextBlock Classes="perk" Text="{l:Tr Update.PerkFast}"/>
                         <Path Width="12" Height="10" Margin="18,0,0,0" Stretch="Uniform" VerticalAlignment="Center"
                               Stroke="#1FA971" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round"
                               Data="M 1,5 L 4.5,8.5 L 11,1.5"/>
-                        <TextBlock Classes="perk" Text="Your settings are kept"/>
+                        <TextBlock Classes="perk" Text="{l:Tr Update.PerkSettings}"/>
                     </StackPanel>
 
                     <!-- Progress (shown while installing) -->
@@ -229,11 +231,11 @@
                 <Border x:Name="Footer" Background="White" BorderBrush="#EEF0F4" BorderThickness="0,1,0,0"
                         Padding="20,14">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                        <Button x:Name="LaterButton" Classes="ghost" Content="Later"
+                        <Button x:Name="LaterButton" Classes="ghost" Content="{l:Tr Update.Later}"
                                 Click="LaterButton_Click"/>
-                        <Button x:Name="ManualButton" Classes="ghost" Content="Download manually"
+                        <Button x:Name="ManualButton" Classes="ghost" Content="{l:Tr Update.Manual}"
                                 IsVisible="False" Click="ManualButton_Click"/>
-                        <Button x:Name="UpdateButton" Classes="cta" Content="Update now"
+                        <Button x:Name="UpdateButton" Classes="cta" Content="{l:Tr Update.Now}"
                                 Click="UpdateButton_Click"/>
                     </StackPanel>
                 </Border>

@@ -45,20 +45,10 @@
 
     <TrayIcon.Icons>
         <TrayIcons>
+            <!-- The menu is built in App.axaml.cs (BuildTrayMenu) so its text follows the UI language -->
             <TrayIcon Icon="avares://KeyboardLayoutFixer/Assets/tray-icon.ico"
                       ToolTipText="Keyboard Layout Fixer"
-                      Clicked="TrayIcon_Clicked">
-                <TrayIcon.Menu>
-                    <NativeMenu>
-                        <NativeMenuItem Header="Settings" Click="Settings_Click"/>
-                        <NativeMenuItem Header="Check for updates" Click="CheckUpdates_Click"/>
-                        <NativeMenuItemSeparator/>
-                        <NativeMenuItem Header="Disable" Click="Toggle_Click"/>
-                        <NativeMenuItem Header="Restart" Click="Restart_Click"/>
-                        <NativeMenuItem Header="Exit" Click="Exit_Click"/>
-                    </NativeMenu>
-                </TrayIcon.Menu>
-            </TrayIcon>
+                      Clicked="TrayIcon_Clicked"/>
         </TrayIcons>
     </TrayIcon.Icons>
 

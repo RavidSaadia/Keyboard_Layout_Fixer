@@ -7,8 +7,6 @@ using KeyboardLayoutFixer.Models;
 using KeyboardLayoutFixer.Platform;
 using KeyboardLayoutFixer.Services;
 using KeyboardLayoutFixer.Views;
-using MsBox.Avalonia;
-using MsBox.Avalonia.Enums;
 using System.IO;
 using Icon = MsBox.Avalonia.Enums.Icon;
 
@@ -32,6 +30,9 @@ namespace KeyboardLayoutFixer
         private DispatcherTimer? _updateTimer;
         private bool _updateInProgress;
 
+        // Tray menu items (built in code so their text follows the UI language)
+        private NativeMenuItem? _settingsItem, _checkUpdatesItem, _languageItem, _toggleItem, _restartItem, _exitItem;
+
         public override void Initialize()
         {
             AvaloniaXamlLoader.Load(this);
@@ -45,6 +46,10 @@ namespace KeyboardLayoutFixer
                 {
                     LogDebug("Application starting...");
 
+                    // Crashes otherwise leave no trace (WinExe has no console)
+                    Dispatcher.UIThread.UnhandledException += (_, e) => LogDebug($"UNHANDLED UI ERROR: {e.Exception}");
+                    AppDomain.CurrentDomain.UnhandledException += (_, e) => LogDebug($"UNHANDLED ERROR: {e.ExceptionObject}");
+
                     // Single instance check
                     CloseExistingInstances();
                     _mutex = new Mutex(true, "KeyboardLayoutFixer_SingleInstance");
@@ -55,6 +60,14 @@ namespace KeyboardLayoutFixer
                     // Load settings
                     _settingsManager.LoadSettings();
                     LogDebug("Settings loaded");
+
+                    // UI language: chosen once from the Windows display language, then remembered
+                    if (_settingsManager.Settings.Language == null)
+                    {
+                        _settingsManager.Settings.Language = Loc.DetectSystemLanguage();
+                        _settingsManager.SaveSettings();
+                    }
+                    Loc.Current.SetLanguage(_settingsManager.Settings.Language);
 
                     // Keep the Windows startup entry in sync with the saved setting
                     // (also re-points it at the current exe if the file was moved)
@@ -68,12 +81,14 @@ namespace KeyboardLayoutFixer
                     RegisterHotkey();
                     LogDebug("Hotkey registration attempted");
 
-                    // Update tray icon tooltip with version
+                    // Tray tooltip with version, and the (localized) tray menu
                     var trayIcons = TrayIcon.GetIcons(this);
                     if (trayIcons?.Count > 0)
                     {
                         trayIcons[0].ToolTipText = $"Keyboard Layout Fixer v{AppVersion}";
-                        UpdateToggleMenuHeader(trayIcons[0]);
+                        trayIcons[0].Menu = BuildTrayMenu();
+                        // Rebuild rather than rename items, so the native tray menu can't show stale text
+                        Loc.LanguageChanged += (_, _) => trayIcons[0].Menu = BuildTrayMenu();
                     }
 
                     // Periodic update check
@@ -144,7 +159,7 @@ namespace KeyboardLayoutFixer
             if (manual && !UpdateService.CanSelfUpdate)
             {
                 await ShowUpdateMessageAsync(
-                    $"This build (v{AppVersion}) can't update itself.\nDownload the latest version from:\n{UpdateService.LatestReleaseUrl}",
+                    Loc.Get("Check.CantSelfUpdate", AppVersion, UpdateService.LatestReleaseUrl),
                     Icon.Info);
                 return;
             }
@@ -158,16 +173,14 @@ namespace KeyboardLayoutFixer
                 {
                     LogDebug("Update check: no release info");
                     if (manual)
-                        await ShowUpdateMessageAsync(
-                            "Couldn't check for updates. Check your internet connection and try again.",
-                            Icon.Warning);
+                        await ShowUpdateMessageAsync(Loc.Get("Check.Failed"), Icon.Warning);
                     return;
                 }
                 if (!UpdateService.IsNewer(latest.Version, Version.Parse(AppVersion)))
                 {
                     LogDebug($"Update check: up to date (current {AppVersion}, latest {latest.Tag})");
                     if (manual)
-                        await ShowUpdateMessageAsync($"You're on the latest version (v{AppVersion}).", Icon.Success);
+                        await ShowUpdateMessageAsync(Loc.Get("Check.UpToDate", AppVersion), Icon.Success);
                     return;
                 }
 
@@ -192,7 +205,7 @@ namespace KeyboardLayoutFixer
         }
 
         private static Task ShowUpdateMessageAsync(string message, Icon icon) =>
-            MessageBoxManager.GetMessageBoxStandard("Check for Updates", message, ButtonEnum.Ok, icon).ShowAsync();
+            Dialogs.ShowAsync(Loc.Get("Check.Title"), message, icon);
 
         private void RegisterHotkey()
         {
@@ -355,20 +368,65 @@ namespace KeyboardLayoutFixer
             var settings = _settingsManager.Settings;
             settings.IsEnabled = !settings.IsEnabled;
             _settingsManager.SaveSettings();
-            if (sender is NativeMenuItem menuItem)
-            {
-                menuItem.Header = settings.IsEnabled ? "Disable" : "Enable";
-            }
+            ApplyTrayTexts();
             LogDebug($"App {(settings.IsEnabled ? "enabled" : "disabled")}");
         }
 
-        private void UpdateToggleMenuHeader(TrayIcon trayIcon)
+        private void Language_Click(object? sender, EventArgs e)
         {
-            var toggleItem = trayIcon.Menu?.Items
-                .OfType<NativeMenuItem>()
-                .FirstOrDefault(i => i.Header is "Disable" or "Enable");
-            if (toggleItem != null)
-                toggleItem.Header = _settingsManager.Settings.IsEnabled ? "Disable" : "Enable";
+            SwitchLanguage();
+        }
+
+        /// <summary>
+        /// Toggles English/Hebrew and saves just the language. Open windows and the tray update live.
+        /// </summary>
+        private void SwitchLanguage()
+        {
+            string language = Loc.Current.IsHebrew ? Loc.English : Loc.Hebrew;
+            _settingsManager.Settings.Language = language;
+            _settingsManager.SaveSettings();
+            Loc.Current.SetLanguage(language);
+            LogDebug($"UI language: {language}");
+        }
+
+        private NativeMenu BuildTrayMenu()
+        {
+            _settingsItem = new NativeMenuItem();
+            _settingsItem.Click += Settings_Click;
+            _checkUpdatesItem = new NativeMenuItem();
+            _checkUpdatesItem.Click += CheckUpdates_Click;
+            _languageItem = new NativeMenuItem();
+            _languageItem.Click += Language_Click;
+            _toggleItem = new NativeMenuItem();
+            _toggleItem.Click += Toggle_Click;
+            _restartItem = new NativeMenuItem();
+            _restartItem.Click += Restart_Click;
+            _exitItem = new NativeMenuItem();
+            _exitItem.Click += Exit_Click;
+
+            var menu = new NativeMenu();
+            menu.Items.Add(_settingsItem);
+            menu.Items.Add(_checkUpdatesItem);
+            menu.Items.Add(_languageItem);
+            menu.Items.Add(new NativeMenuItemSeparator());
+            menu.Items.Add(_toggleItem);
+            menu.Items.Add(_restartItem);
+            menu.Items.Add(_exitItem);
+
+            ApplyTrayTexts();
+            return menu;
+        }
+
+        private void ApplyTrayTexts()
+        {
+            if (_settingsItem == null) return;
+
+            _settingsItem.Header = Loc.Get("Tray.Settings");
+            _checkUpdatesItem!.Header = Loc.Get("Tray.CheckUpdates");
+            _languageItem!.Header = Loc.Get("Lang.SwitchTo");
+            _toggleItem!.Header = Loc.Get(_settingsManager.Settings.IsEnabled ? "Tray.Disable" : "Tray.Enable");
+            _restartItem!.Header = Loc.Get("Tray.Restart");
+            _exitItem!.Header = Loc.Get("Tray.Exit");
         }
 
         private void Restart_Click(object? sender, EventArgs e)
@@ -388,6 +446,7 @@ namespace KeyboardLayoutFixer
                 _settingsWindow = new MainWindow(_settingsManager);
                 _settingsWindow.HotkeyChanged += OnHotkeyChanged;
                 _settingsWindow.CheckForUpdatesRequested += async (_, _) => await CheckForUpdatesAsync(manual: true);
+                _settingsWindow.LanguageSwitchRequested += (_, _) => SwitchLanguage();
                 _settingsWindow.Show();
             }
             else

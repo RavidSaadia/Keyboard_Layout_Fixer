@@ -40,6 +40,8 @@ Right-click the tray icon:
 | Item | What it does |
 |---|---|
 | **Settings** | Opens the settings window (clicking the icon does the same) |
+| **Check for updates** | Checks GitHub for a newer version right now |
+| **עברית / English** | Switches the app between English and Hebrew |
 | **Disable / Enable** | Pauses or resumes the hotkey. Remembered after restart |
 | **Restart** | Restarts the app |
 | **Exit** | Closes the app |
@@ -49,6 +51,8 @@ Right-click the tray icon:
 ## Settings
 
 Open **Settings** from the tray icon, change what you want, and click **Save**.
+
+**Language:** the app is fully available in English and Hebrew (right-to-left). On first run it follows your Windows display language; switch any time with the **עברית / English** button in the Settings title bar or in the tray menu.
 
 | Setting | Default | Description |
 |---|---|---|

@@ -1,0 +1,203 @@
+namespace KeyboardLayoutFixer.Services
+{
+    /// <summary>
+    /// All user-facing text, per language. Keys must exist in both tables (enforced by LocalizationTests).
+    /// Placeholders use string.Format syntax: {0}, {1}.
+    /// </summary>
+    public static class Strings
+    {
+        public static readonly Dictionary<string, string> En = new()
+        {
+            // Language switch (shows the language you switch TO)
+            ["Lang.SwitchTo"] = "עברית",
+
+            // Tray menu
+            ["Tray.Settings"] = "Settings",
+            ["Tray.CheckUpdates"] = "Check for updates",
+            ["Tray.Disable"] = "Disable",
+            ["Tray.Enable"] = "Enable",
+            ["Tray.Restart"] = "Restart",
+            ["Tray.Exit"] = "Exit",
+
+            // Common
+            ["Common.Ok"] = "OK",
+            ["Common.Close"] = "Close",
+
+            // Settings window
+            ["Settings.WindowTitle"] = "Keyboard Layout Fixer - Settings",
+            ["Settings.Subtitle"] = "Settings",
+            ["Settings.HotkeyTitle"] = "Global Hotkey",
+            ["Settings.HotkeyIntro"] = "Press the hotkey combination below to trigger text conversion:",
+            ["Settings.ModifierKeys"] = "Modifier Keys",
+            ["Settings.Key"] = "Key",
+            ["Settings.NoHotkey"] = "(None)",
+            ["Settings.TryTitle"] = "Try It",
+            ["Settings.TryIntro"] = "Type something with the wrong keyboard layout, then click Convert:",
+            ["Settings.TryPlaceholder"] = "e.g. akuo",
+            ["Settings.TryConvert"] = "Convert",
+            ["Settings.LimitTitle"] = "Character Limit",
+            ["Settings.LimitIntro"] = "Maximum number of characters to process (0 = unlimited):",
+            ["Settings.LimitHint"] = "If the text exceeds this limit, the conversion will be aborted.",
+            ["Settings.LimitLabel"] = "Limit:",
+            ["Settings.BehaviorTitle"] = "Behavior",
+            ["Settings.ReplaceCaps"] = "Convert uppercase (CAPS) letters",
+            ["Settings.ReplaceCapsHint"] = "When disabled, uppercase letters (A-Z) will be left as-is and only lowercase letters will be converted",
+            ["Settings.SwitchLanguage"] = "Switch keyboard language after conversion",
+            ["Settings.SwitchLanguageHint"] = "Automatically presses Alt+Shift after converting text, so your keyboard switches to the correct language",
+            ["Settings.RunAtStartup"] = "Run at Windows startup",
+            ["Settings.RunAtStartupHint"] = "Automatically start the application when you log in to Windows",
+            ["Settings.AutoUpdate"] = "Check for updates automatically",
+            ["Settings.AutoUpdateHint"] = "Checks GitHub for a newer version at startup and once a day, and asks before installing",
+            ["Settings.CheckUpdatesNow"] = "Check for updates now",
+            ["Settings.MixedTitle"] = "Mixed Text Handling",
+            ["Settings.MixedIntro"] = "Choose how to handle text containing both Hebrew and English:",
+            ["Settings.ToggleAll"] = "Toggle All",
+            ["Settings.ToggleAllHint"] = "Convert English → Hebrew AND Hebrew → English simultaneously",
+            ["Settings.EnToHe"] = "English to Hebrew Only",
+            ["Settings.EnToHeHint"] = "Convert only English characters, leave Hebrew unchanged",
+            ["Settings.HeToEn"] = "Hebrew to English Only",
+            ["Settings.HeToEnHint"] = "Convert only Hebrew characters, leave English unchanged",
+            ["Settings.HowTitle"] = "How It Works",
+            ["Settings.HowStep1"] = "Select text (or leave nothing selected to convert entire textbox)",
+            ["Settings.HowStep2"] = "Press the hotkey",
+            ["Settings.HowStep3"] = "The text will be automatically converted and replaced",
+            ["Settings.Cancel"] = "Cancel",
+            ["Settings.Save"] = "Save",
+            ["Settings.Apply"] = "Apply",
+            ["Settings.Applied"] = "✓ Saved",
+
+            // Settings dialogs
+            ["Dialog.InvalidHotkeyTitle"] = "Invalid Hotkey",
+            ["Dialog.NoModifier"] = "Please select at least one modifier key (Ctrl, Alt, Shift, or Win).",
+            ["Dialog.NoKey"] = "Please select a key for the hotkey.",
+            ["Dialog.SavedTitle"] = "Success",
+            ["Dialog.Saved"] = "Settings saved successfully!",
+            ["Dialog.ErrorTitle"] = "Error",
+            ["Dialog.SaveError"] = "Error saving settings: {0}",
+
+            // Manual update check
+            ["Check.Title"] = "Check for Updates",
+            ["Check.CantSelfUpdate"] = "This build (v{0}) can't update itself.\nDownload the latest version from:\n{1}",
+            ["Check.Failed"] = "Couldn't check for updates. Check your internet connection and try again.",
+            ["Check.UpToDate"] = "You're on the latest version (v{0}).",
+
+            // Update window
+            ["Update.WindowTitle"] = "Keyboard Layout Fixer - Update available",
+            ["Update.Headline"] = "A new version is ready!",
+            ["Update.Subtitle"] = "Fresh improvements are waiting for you.",
+            ["Update.PerkFast"] = "Takes a few seconds",
+            ["Update.PerkSettings"] = "Your settings are kept",
+            ["Update.Later"] = "Later",
+            ["Update.Manual"] = "Download manually",
+            ["Update.Now"] = "Update now",
+            ["Update.Updating"] = "Updating…",
+            ["Update.HangTight"] = "Hang tight, this only takes a moment.",
+            ["Update.Downloading"] = "Downloading… {0}%",
+            ["Update.Installing"] = "Installing…",
+            ["Update.Done"] = "Done! Restarting…",
+            ["Update.FailedTitle"] = "Update didn't finish",
+            ["Update.FailedBody"] = "{0}\nYour current version still works. You can grab the new one from GitHub.",
+            ["Update.Unexpected"] = "Something went wrong: {0}",
+
+            // Update errors
+            ["UpdateError.NoLocation"] = "Could not determine the application's location.",
+            ["UpdateError.Checksum"] = "The downloaded file is corrupted (checksum mismatch).",
+            ["UpdateError.NoPermission"] = "No permission to write to the application's folder.",
+            ["UpdateError.Download"] = "Download failed: {0}",
+            ["UpdateError.Replace"] = "Could not replace the application file: {0}",
+        };
+
+        public static readonly Dictionary<string, string> He = new()
+        {
+            ["Lang.SwitchTo"] = "English",
+
+            ["Tray.Settings"] = "הגדרות",
+            ["Tray.CheckUpdates"] = "בדיקת עדכונים",
+            ["Tray.Disable"] = "השבתה",
+            ["Tray.Enable"] = "הפעלה",
+            ["Tray.Restart"] = "הפעלה מחדש",
+            ["Tray.Exit"] = "יציאה",
+
+            ["Common.Ok"] = "אישור",
+            ["Common.Close"] = "סגירה",
+
+            ["Settings.WindowTitle"] = "Keyboard Layout Fixer - הגדרות",
+            ["Settings.Subtitle"] = "הגדרות",
+            ["Settings.HotkeyTitle"] = "קיצור מקשים",
+            ["Settings.HotkeyIntro"] = "לחצו על צירוף המקשים הזה כדי להמיר את הטקסט:",
+            ["Settings.ModifierKeys"] = "מקשי צירוף",
+            ["Settings.Key"] = "מקש",
+            ["Settings.NoHotkey"] = "(ללא)",
+            ["Settings.TryTitle"] = "נסו את זה",
+            ["Settings.TryIntro"] = "הקלידו משהו בפריסת מקלדת לא נכונה ולחצו על המרה:",
+            ["Settings.TryPlaceholder"] = "לדוגמה: akuo",
+            ["Settings.TryConvert"] = "המרה",
+            ["Settings.LimitTitle"] = "מגבלת תווים",
+            ["Settings.LimitIntro"] = "מספר התווים המרבי להמרה (0 = ללא הגבלה):",
+            ["Settings.LimitHint"] = "אם הטקסט ארוך יותר, ההמרה לא תתבצע.",
+            ["Settings.LimitLabel"] = "מגבלה:",
+            ["Settings.BehaviorTitle"] = "התנהגות",
+            ["Settings.ReplaceCaps"] = "המרת אותיות גדולות (CAPS)",
+            ["Settings.ReplaceCapsHint"] = "כשהאפשרות כבויה, אותיות גדולות (A-Z) נשארות כמו שהן ורק אותיות קטנות מומרות",
+            ["Settings.SwitchLanguage"] = "החלפת שפת המקלדת אחרי ההמרה",
+            ["Settings.SwitchLanguageHint"] = "לוחץ Alt+Shift אוטומטית אחרי ההמרה, כדי שהמקלדת תעבור לשפה הנכונה",
+            ["Settings.RunAtStartup"] = "הפעלה אוטומטית עם Windows",
+            ["Settings.RunAtStartupHint"] = "התוכנה נפתחת לבד כשנכנסים ל-Windows",
+            ["Settings.AutoUpdate"] = "בדיקת עדכונים אוטומטית",
+            ["Settings.AutoUpdateHint"] = "בודק ב-GitHub אם יש גרסה חדשה בכל הפעלה ופעם ביום, ושואל לפני שמתקין",
+            ["Settings.CheckUpdatesNow"] = "בדיקת עדכונים עכשיו",
+            ["Settings.MixedTitle"] = "טקסט מעורב",
+            ["Settings.MixedIntro"] = "בחרו מה לעשות עם טקסט שיש בו גם עברית וגם אנגלית:",
+            ["Settings.ToggleAll"] = "המרת הכול",
+            ["Settings.ToggleAllHint"] = "אנגלית ← עברית ועברית ← אנגלית, בבת אחת",
+            ["Settings.EnToHe"] = "רק אנגלית לעברית",
+            ["Settings.EnToHeHint"] = "ממיר רק תווים באנגלית ומשאיר את העברית כמו שהיא",
+            ["Settings.HeToEn"] = "רק עברית לאנגלית",
+            ["Settings.HeToEnHint"] = "ממיר רק תווים בעברית ומשאיר את האנגלית כמו שהיא",
+            ["Settings.HowTitle"] = "איך זה עובד",
+            ["Settings.HowStep1"] = "מסמנים טקסט (או לא מסמנים כלום, כדי להמיר את כל תיבת הטקסט)",
+            ["Settings.HowStep2"] = "לוחצים על קיצור המקשים",
+            ["Settings.HowStep3"] = "הטקסט מומר ומוחלף אוטומטית",
+            ["Settings.Cancel"] = "ביטול",
+            ["Settings.Save"] = "שמירה",
+            ["Settings.Apply"] = "החלה",
+            ["Settings.Applied"] = "✓ נשמר",
+
+            ["Dialog.InvalidHotkeyTitle"] = "קיצור מקשים לא תקין",
+            ["Dialog.NoModifier"] = "יש לבחור לפחות מקש צירוף אחד (Ctrl, Alt, Shift או Win).",
+            ["Dialog.NoKey"] = "יש לבחור מקש לקיצור.",
+            ["Dialog.SavedTitle"] = "נשמר",
+            ["Dialog.Saved"] = "ההגדרות נשמרו בהצלחה!",
+            ["Dialog.ErrorTitle"] = "שגיאה",
+            ["Dialog.SaveError"] = "שגיאה בשמירת ההגדרות: {0}",
+
+            ["Check.Title"] = "בדיקת עדכונים",
+            ["Check.CantSelfUpdate"] = "הגרסה הזו (v{0}) לא יכולה להתעדכן לבד.\nאפשר להוריד את הגרסה האחרונה מכאן:\n{1}",
+            ["Check.Failed"] = "לא הצלחנו לבדוק אם יש עדכונים. בדקו את החיבור לאינטרנט ונסו שוב.",
+            ["Check.UpToDate"] = "יש לכם את הגרסה האחרונה (v{0}).",
+
+            ["Update.WindowTitle"] = "Keyboard Layout Fixer - יש עדכון",
+            ["Update.Headline"] = "גרסה חדשה מוכנה!",
+            ["Update.Subtitle"] = "שיפורים חדשים מחכים לכם.",
+            ["Update.PerkFast"] = "לוקח כמה שניות",
+            ["Update.PerkSettings"] = "ההגדרות נשמרות",
+            ["Update.Later"] = "אחר כך",
+            ["Update.Manual"] = "הורדה ידנית",
+            ["Update.Now"] = "עדכון עכשיו",
+            ["Update.Updating"] = "מעדכן…",
+            ["Update.HangTight"] = "זה ייקח רק רגע.",
+            ["Update.Downloading"] = "מוריד… {0}%",
+            ["Update.Installing"] = "מתקין…",
+            ["Update.Done"] = "הסתיים! מפעיל מחדש…",
+            ["Update.FailedTitle"] = "העדכון לא הושלם",
+            ["Update.FailedBody"] = "{0}\nהגרסה הנוכחית ממשיכה לעבוד. אפשר להוריד את החדשה מ-GitHub.",
+            ["Update.Unexpected"] = "משהו השתבש: {0}",
+
+            ["UpdateError.NoLocation"] = "לא הצלחנו למצוא איפה התוכנה מותקנת.",
+            ["UpdateError.Checksum"] = "הקובץ שהורד פגום (בדיקת התקינות נכשלה).",
+            ["UpdateError.NoPermission"] = "אין הרשאה לכתוב לתיקייה של התוכנה.",
+            ["UpdateError.Download"] = "ההורדה נכשלה: {0}",
+            ["UpdateError.Replace"] = "לא הצלחנו להחליף את קובץ התוכנה: {0}",
+        };
+    }
+}

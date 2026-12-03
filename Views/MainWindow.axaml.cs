@@ -3,17 +3,19 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using KeyboardLayoutFixer.Models;
 using KeyboardLayoutFixer.Services;
-using MsBox.Avalonia;
-using MsBox.Avalonia.Enums;
 using System.Text.RegularExpressions;
+using MsBox.Avalonia.Enums;
 
 namespace KeyboardLayoutFixer.Views
 {
     public partial class MainWindow : Window
     {
         private SettingsManager _settingsManager;
+        private readonly KeyboardLayoutConverter _converter = new();
+        private int _appliedNoteStamp; // so an older Apply's timer doesn't hide a newer note
         public event EventHandler? HotkeyChanged;
         public event EventHandler? CheckForUpdatesRequested;
+        public event EventHandler? LanguageSwitchRequested;
 
         public MainWindow(SettingsManager settingsManager)
         {
@@ -108,27 +110,49 @@ namespace KeyboardLayoutFixer.Views
 
         private async void SaveButton_Click(object? sender, RoutedEventArgs e)
         {
+            if (!await SaveFormAsync())
+                return;
+
+            await Dialogs.ShowAsync(Loc.Get("Dialog.SavedTitle"), Loc.Get("Dialog.Saved"),
+                MsBox.Avalonia.Enums.Icon.Info, this);
+            this.Hide();
+        }
+
+        /// <summary>
+        /// Saves and keeps the window open; a short note in the footer instead of a dialog.
+        /// </summary>
+        private async void ApplyButton_Click(object? sender, RoutedEventArgs e)
+        {
+            if (!await SaveFormAsync())
+                return;
+
+            int stamp = ++_appliedNoteStamp;
+            AppliedNote.IsVisible = true;
+            await Task.Delay(2000);
+            if (stamp == _appliedNoteStamp)
+                AppliedNote.IsVisible = false;
+        }
+
+        /// <summary>
+        /// Validates the form and saves it. Shows a dialog and returns false on invalid input or error.
+        /// </summary>
+        private async Task<bool> SaveFormAsync()
+        {
             if (!CtrlCheckBox.IsChecked.GetValueOrDefault() &&
                 !AltCheckBox.IsChecked.GetValueOrDefault() &&
                 !ShiftCheckBox.IsChecked.GetValueOrDefault() &&
                 !WinCheckBox.IsChecked.GetValueOrDefault())
             {
-                await MessageBoxManager.GetMessageBoxStandard(
-                    "Invalid Hotkey",
-                    "Please select at least one modifier key (Ctrl, Alt, Shift, or Win).",
-                    ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Warning)
-                    .ShowWindowDialogAsync(this);
-                return;
+                await Dialogs.ShowAsync(Loc.Get("Dialog.InvalidHotkeyTitle"), Loc.Get("Dialog.NoModifier"),
+                    MsBox.Avalonia.Enums.Icon.Warning, this);
+                return false;
             }
 
             if (KeyComboBox.SelectedItem == null)
             {
-                await MessageBoxManager.GetMessageBoxStandard(
-                    "Invalid Hotkey",
-                    "Please select a key for the hotkey.",
-                    ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Warning)
-                    .ShowWindowDialogAsync(this);
-                return;
+                await Dialogs.ShowAsync(Loc.Get("Dialog.InvalidHotkeyTitle"), Loc.Get("Dialog.NoKey"),
+                    MsBox.Avalonia.Enums.Icon.Warning, this);
+                return false;
             }
 
             try
@@ -184,27 +208,37 @@ namespace KeyboardLayoutFixer.Views
                     HotkeyChanged?.Invoke(this, EventArgs.Empty);
                 }
 
-                await MessageBoxManager.GetMessageBoxStandard(
-                    "Success",
-                    "Settings saved successfully!",
-                    ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Info)
-                    .ShowWindowDialogAsync(this);
-
-                this.Hide();
+                return true;
             }
             catch (Exception ex)
             {
-                await MessageBoxManager.GetMessageBoxStandard(
-                    "Error",
-                    $"Error saving settings: {ex.Message}",
-                    ButtonEnum.Ok, MsBox.Avalonia.Enums.Icon.Error)
-                    .ShowWindowDialogAsync(this);
+                await Dialogs.ShowAsync(Loc.Get("Dialog.ErrorTitle"), Loc.Get("Dialog.SaveError", ex.Message),
+                    MsBox.Avalonia.Enums.Icon.Error, this);
+                return false;
             }
         }
 
         private void CheckUpdatesButton_Click(object? sender, RoutedEventArgs e)
         {
             CheckForUpdatesRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>
+        /// Converts the "Try It" box using the options currently selected in this window (saved or not).
+        /// </summary>
+        private void TryConvertButton_Click(object? sender, RoutedEventArgs e)
+        {
+            var mode = EnglishToHebrewRadio.IsChecked.GetValueOrDefault() ? MixedTextMode.EnglishToHebrewOnly
+                : HebrewToEnglishRadio.IsChecked.GetValueOrDefault() ? MixedTextMode.HebrewToEnglishOnly
+                : MixedTextMode.ToggleAll;
+
+            TryTextBox.Text = _converter.Convert(TryTextBox.Text ?? "", mode, ReplaceCapsCheckBox.IsChecked.GetValueOrDefault());
+            TryTextBox.Focus();
+        }
+
+        private void LanguageButton_Click(object? sender, RoutedEventArgs e)
+        {
+            LanguageSwitchRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void CancelButton_Click(object? sender, RoutedEventArgs e)
@@ -247,7 +281,7 @@ namespace KeyboardLayoutFixer.Views
             if (KeyComboBox.SelectedItem != null)
                 parts.Add(KeyComboBox.SelectedItem.ToString()!);
 
-            HotkeyDisplay.Text = parts.Count > 0 ? string.Join("+", parts) : "(None)";
+            HotkeyDisplay.Text = parts.Count > 0 ? string.Join("+", parts) : Loc.Get("Settings.NoHotkey");
         }
 
         private void NumericTextBox_KeyDown(object? sender, KeyEventArgs e)
