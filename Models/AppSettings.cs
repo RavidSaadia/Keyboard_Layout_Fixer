@@ -58,10 +58,23 @@ namespace KeyboardLayoutFixer.Models
         public string? Language { get; set; }
 
         /// <summary>
+        /// Successful conversions so far. Kept only on this computer, never sent.
+        /// </summary>
+        public int ConversionCount { get; set; }
+
+        /// <summary>
+        /// Show the "rate it" prompt when ConversionCount reaches this. 0 = never ask again.
+        /// </summary>
+        public int RatePromptAt { get; set; } = Services.FeedbackService.FirstPromptAt;
+
+        /// <summary>
         /// Validates settings and resets invalid values to defaults
         /// </summary>
         public void Validate()
         {
+            if (ConversionCount < 0) ConversionCount = 0;
+            if (RatePromptAt < 0) RatePromptAt = 0;
+
             if (!Services.Loc.IsSupported(Language))
             {
                 Language = null;

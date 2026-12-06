@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <!-- Single source of truth for the app version. CI overrides it from the git tag (-p:Version=X.Y.Z). -->
-    <Version>1.4.2</Version>
+    <Version>1.5.0</Version>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
@@ -31,9 +31,6 @@
     <PackageReference Include="Avalonia" Version="11.2.3" />
     <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
-
-    <!-- MessageBox replacement -->
-    <PackageReference Include="MessageBox.Avalonia" Version="3.1.6" />
   </ItemGroup>
 
 </Project>

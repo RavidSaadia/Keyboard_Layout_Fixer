@@ -8,7 +8,6 @@ using KeyboardLayoutFixer.Platform;
 using KeyboardLayoutFixer.Services;
 using KeyboardLayoutFixer.Views;
 using System.IO;
-using Icon = MsBox.Avalonia.Enums.Icon;
 
 namespace KeyboardLayoutFixer
 {
@@ -31,7 +30,8 @@ namespace KeyboardLayoutFixer
         private bool _updateInProgress;
 
         // Tray menu items (built in code so their text follows the UI language)
-        private NativeMenuItem? _settingsItem, _checkUpdatesItem, _languageItem, _toggleItem, _restartItem, _exitItem;
+        private FeedbackWindow? _feedbackWindow;
+        private NativeMenuItem? _settingsItem, _checkUpdatesItem, _feedbackItem, _languageItem, _toggleItem, _restartItem, _exitItem;
 
         public override void Initialize()
         {
@@ -158,9 +158,9 @@ namespace KeyboardLayoutFixer
 
             if (manual && !UpdateService.CanSelfUpdate)
             {
-                await ShowUpdateMessageAsync(
-                    Loc.Get("Check.CantSelfUpdate", AppVersion, UpdateService.LatestReleaseUrl),
-                    Icon.Info);
+                await Dialogs.ShowAsync(Loc.Get("Check.Title"), Loc.Get("Check.CantSelfUpdate", AppVersion),
+                    DialogKind.Info, actionLabel: Loc.Get("Check.OpenDownload"),
+                    actionUrl: UpdateService.LatestReleaseUrl);
                 return;
             }
 
@@ -173,14 +173,14 @@ namespace KeyboardLayoutFixer
                 {
                     LogDebug("Update check: no release info");
                     if (manual)
-                        await ShowUpdateMessageAsync(Loc.Get("Check.Failed"), Icon.Warning);
+                        await ShowUpdateMessageAsync(Loc.Get("Check.Failed"), DialogKind.Warning);
                     return;
                 }
                 if (!UpdateService.IsNewer(latest.Version, Version.Parse(AppVersion)))
                 {
                     LogDebug($"Update check: up to date (current {AppVersion}, latest {latest.Tag})");
                     if (manual)
-                        await ShowUpdateMessageAsync(Loc.Get("Check.UpToDate", AppVersion), Icon.Success);
+                        await ShowUpdateMessageAsync(Loc.Get("Check.UpToDate", AppVersion), DialogKind.Success);
                     return;
                 }
 
@@ -204,8 +204,8 @@ namespace KeyboardLayoutFixer
             }
         }
 
-        private static Task ShowUpdateMessageAsync(string message, Icon icon) =>
-            Dialogs.ShowAsync(Loc.Get("Check.Title"), message, icon);
+        private static Task ShowUpdateMessageAsync(string message, DialogKind kind) =>
+            Dialogs.ShowAsync(Loc.Get("Check.Title"), message, kind);
 
         private void RegisterHotkey()
         {
@@ -327,6 +327,19 @@ namespace KeyboardLayoutFixer
                 await Task.Delay(200);
                 RestoreClipboard(originalClipboard);
                 LogDebug("Clipboard restored, done");
+
+                // Count it (on this computer only) for the one-time "rate it" prompt
+                if (FeedbackService.CountConversion(settings))
+                {
+                    LogDebug($"Rate prompt after {settings.ConversionCount} conversions");
+                    FeedbackService.PostponePrompt(settings); // until the user answers
+                    Dispatcher.UIThread.Post(async () =>
+                    {
+                        await Task.Delay(1500);
+                        ShowFeedback(promptMode: true);
+                    });
+                }
+                _settingsManager.SaveSettings();
             }
             catch (Exception ex)
             {
@@ -363,6 +376,37 @@ namespace KeyboardLayoutFixer
             await CheckForUpdatesAsync(manual: true);
         }
 
+        private void Feedback_Click(object? sender, EventArgs e)
+        {
+            ShowFeedback(promptMode: false);
+        }
+
+        /// <summary>
+        /// Opens "Feedback &amp; share" (one at a time). Once the user sends feedback or picks
+        /// "Don't ask again", the automatic prompt stops for good.
+        /// </summary>
+        private void ShowFeedback(bool promptMode)
+        {
+            if (_feedbackWindow != null)
+            {
+                if (!promptMode) _feedbackWindow.Activate();
+                return;
+            }
+
+            _feedbackWindow = new FeedbackWindow(promptMode);
+            _feedbackWindow.Closed += (_, _) =>
+            {
+                var settings = _settingsManager.Settings;
+                if (_feedbackWindow.WasSent || _feedbackWindow.NeverAsk)
+                {
+                    FeedbackService.StopPrompting(settings);
+                    _settingsManager.SaveSettings();
+                }
+                _feedbackWindow = null;
+            };
+            _feedbackWindow.Show();
+        }
+
         private void Toggle_Click(object? sender, EventArgs e)
         {
             var settings = _settingsManager.Settings;
@@ -395,6 +439,8 @@ namespace KeyboardLayoutFixer
             _settingsItem.Click += Settings_Click;
             _checkUpdatesItem = new NativeMenuItem();
             _checkUpdatesItem.Click += CheckUpdates_Click;
+            _feedbackItem = new NativeMenuItem();
+            _feedbackItem.Click += Feedback_Click;
             _languageItem = new NativeMenuItem();
             _languageItem.Click += Language_Click;
             _toggleItem = new NativeMenuItem();
@@ -407,6 +453,7 @@ namespace KeyboardLayoutFixer
             var menu = new NativeMenu();
             menu.Items.Add(_settingsItem);
             menu.Items.Add(_checkUpdatesItem);
+            menu.Items.Add(_feedbackItem);
             menu.Items.Add(_languageItem);
             menu.Items.Add(new NativeMenuItemSeparator());
             menu.Items.Add(_toggleItem);
@@ -423,6 +470,7 @@ namespace KeyboardLayoutFixer
 
             _settingsItem.Header = Loc.Get("Tray.Settings");
             _checkUpdatesItem!.Header = Loc.Get("Tray.CheckUpdates");
+            _feedbackItem!.Header = Loc.Get("Tray.Feedback");
             _languageItem!.Header = Loc.Get("Lang.SwitchTo");
             _toggleItem!.Header = Loc.Get(_settingsManager.Settings.IsEnabled ? "Tray.Disable" : "Tray.Enable");
             _restartItem!.Header = Loc.Get("Tray.Restart");
@@ -447,6 +495,7 @@ namespace KeyboardLayoutFixer
                 _settingsWindow.HotkeyChanged += OnHotkeyChanged;
                 _settingsWindow.CheckForUpdatesRequested += async (_, _) => await CheckForUpdatesAsync(manual: true);
                 _settingsWindow.LanguageSwitchRequested += (_, _) => SwitchLanguage();
+                _settingsWindow.FeedbackRequested += (_, _) => ShowFeedback(promptMode: false);
                 _settingsWindow.FitToScreen();
                 _settingsWindow.Show();
             }

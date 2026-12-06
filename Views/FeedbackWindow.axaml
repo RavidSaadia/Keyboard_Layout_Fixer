@@ -1,0 +1,256 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:KeyboardLayoutFixer.Services"
+        x:Class="KeyboardLayoutFixer.Views.FeedbackWindow"
+        Title="{l:Tr Feedback.WindowTitle}"
+        FlowDirection="{Binding FlowDirection, Source={x:Static l:Loc.Current}}"
+        Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        ShowInTaskbar="True"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent">
+
+    <Window.Resources>
+        <LinearGradientBrush x:Key="BrandGradient" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#EB002C" Offset="0.01"/>
+            <GradientStop Color="#FF6E1E" Offset="1.0"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="BrandGradientDiagonal" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#EB002C" Offset="0"/>
+            <GradientStop Color="#FF6E1E" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="BrandGradientHover" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#D00028" Offset="0.01"/>
+            <GradientStop Color="#E8601A" Offset="1.0"/>
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="Navy" Color="#001446"/>
+        <SolidColorBrush x:Key="Muted" Color="#8899BB"/>
+        <SolidColorBrush x:Key="Surface" Color="#FAFBFC"/>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="Button.cta">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="700"/>
+            <Setter Property="Padding" Value="30,10"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="{StaticResource BrandGradient}"/>
+        </Style>
+        <Style Selector="Button.cta /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrandGradient}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BoxShadow" Value="0 4 14 0 #40EB002C"/>
+        </Style>
+        <Style Selector="Button.cta:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrandGradientHover}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.cta:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.85"/>
+        </Style>
+        <Style Selector="Button.cta:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#D5DBE6"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BoxShadow" Value="none"/>
+        </Style>
+
+        <Style Selector="Button.ghost">
+            <Setter Property="Foreground" Value="#5A6B8C"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="600"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.ghost /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#F0F2F7"/>
+            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+        </Style>
+
+        <!-- Share buttons: white pills with a thin border -->
+        <Style Selector="Button.share">
+            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="600"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="BorderBrush" Value="#D5DBE6"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.share /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D5DBE6"/>
+            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+        </Style>
+        <Style Selector="Button.share:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FFF4EE"/>
+            <Setter Property="BorderBrush" Value="#FF6E1E"/>
+            <Setter Property="Foreground" Value="#EB002C"/>
+        </Style>
+
+        <!-- Stars: plain hit areas, the Path inside is colored from code -->
+        <Style Selector="Button.star">
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.star /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.star:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.star Path">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="Fill" Value="#D5DBE6"/>
+            <Setter Property="Data" Value="M 12,1.5 L 15.1,8.2 L 22.4,9 L 17,14 L 18.5,21.3 L 12,17.6 L 5.5,21.3 L 7,14 L 1.6,9 L 8.9,8.2 Z"/>
+        </Style>
+
+        <Style Selector="Button.close">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.close /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E81123"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+    </Window.Styles>
+
+    <Border Margin="12" CornerRadius="14" Background="White"
+            BoxShadow="0 8 32 0 #33001446">
+        <Border CornerRadius="14" ClipToBounds="True">
+            <StackPanel>
+
+                <Border Height="3" Background="{StaticResource BrandGradient}"/>
+
+                <!-- Title bar -->
+                <Border Height="48" Background="{StaticResource Navy}"
+                        PointerPressed="TitleBar_PointerPressed">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="close"
+                                VerticalAlignment="Top" Click="CloseButton_Click">
+                            <TextBlock Text="&#x2715;" FontSize="12"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Button>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Border Width="28" Height="28" CornerRadius="7"
+                                    Background="{StaticResource BrandGradient}">
+                                <TextBlock Text="KB" Foreground="White" FontSize="11" FontWeight="700"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Keyboard Layout Fixer" Foreground="White"
+                                       FontSize="14" FontWeight="600"
+                                       VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <StackPanel Background="{StaticResource Surface}">
+
+                    <!-- Rate + suggest -->
+                    <StackPanel x:Name="FormPanel" Margin="28,22,28,0">
+                        <TextBlock x:Name="HeadlineText" Text="{l:Tr Feedback.Headline}"
+                                   HorizontalAlignment="Center"
+                                   FontSize="21" FontWeight="700" Foreground="{StaticResource Navy}"/>
+                        <TextBlock Text="{l:Tr Feedback.Subtitle}"
+                                   HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                                   Margin="0,6,0,0" FontSize="13.5" Foreground="#5A6B8C"/>
+
+                        <StackPanel x:Name="StarsRow" Orientation="Horizontal" HorizontalAlignment="Center"
+                                    Margin="0,14,0,0" PointerExited="StarsRow_PointerExited">
+                            <Button Classes="star" Tag="1" Click="Star_Click" PointerEntered="Star_PointerEntered"><Path/></Button>
+                            <Button Classes="star" Tag="2" Click="Star_Click" PointerEntered="Star_PointerEntered"><Path/></Button>
+                            <Button Classes="star" Tag="3" Click="Star_Click" PointerEntered="Star_PointerEntered"><Path/></Button>
+                            <Button Classes="star" Tag="4" Click="Star_Click" PointerEntered="Star_PointerEntered"><Path/></Button>
+                            <Button Classes="star" Tag="5" Click="Star_Click" PointerEntered="Star_PointerEntered"><Path/></Button>
+                        </StackPanel>
+                        <TextBlock x:Name="StarLabel" Text="{l:Tr Feedback.Star0}" HorizontalAlignment="Center"
+                                   Margin="0,2,0,0" FontSize="12.5" FontWeight="600" Foreground="#8899BB"/>
+
+                        <TextBox x:Name="SuggestionBox" Margin="0,14,0,0"
+                                 Watermark="{l:Tr Feedback.Placeholder}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MaxLength="2000"
+                                 MinHeight="76" MaxHeight="140"
+                                 TextChanged="SuggestionBox_TextChanged"/>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+                            <Button x:Name="SendButton" Classes="cta" Content="{l:Tr Feedback.Send}"
+                                    IsEnabled="False" Click="SendButton_Click"/>
+                        </StackPanel>
+                        <TextBlock x:Name="StatusText" IsVisible="False" HorizontalAlignment="Center"
+                                   TextAlignment="Center" TextWrapping="Wrap"
+                                   Margin="0,8,0,0" FontSize="12.5" Foreground="#5A6B8C"/>
+                    </StackPanel>
+
+                    <!-- Thank-you (replaces the form after sending) -->
+                    <StackPanel x:Name="ThanksPanel" IsVisible="False" Margin="28,26,28,0">
+                        <Border Width="60" Height="60" CornerRadius="30" HorizontalAlignment="Center"
+                                Background="{StaticResource BrandGradientDiagonal}"
+                                BoxShadow="0 6 18 0 #55EB002C">
+                            <Path Width="26" Height="22" Stretch="Uniform" FlowDirection="LeftToRight"
+                                  Stroke="White" StrokeThickness="3.2" StrokeLineCap="Round" StrokeJoin="Round"
+                                  Data="M 1,5 L 4.5,8.5 L 11,1.5"/>
+                        </Border>
+                        <TextBlock Text="{l:Tr Feedback.ThanksTitle}" HorizontalAlignment="Center"
+                                   Margin="0,12,0,0" FontSize="21" FontWeight="700"
+                                   Foreground="{StaticResource Navy}"/>
+                        <TextBlock x:Name="ThanksText" Text="{l:Tr Feedback.ThanksBody}"
+                                   HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                                   Margin="0,6,0,0" FontSize="13.5" Foreground="#5A6B8C"/>
+                    </StackPanel>
+
+                    <!-- Share -->
+                    <Border Margin="28,22,28,24" Padding="0,16,0,0"
+                            BorderBrush="#E6E9F0" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Feedback.ShareTitle}" HorizontalAlignment="Center"
+                                       FontSize="14" FontWeight="700" Foreground="{StaticResource Navy}"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                        Spacing="8" Margin="0,10,0,0">
+                                <Button x:Name="CopyLinkButton" Classes="share"
+                                        Content="{l:Tr Feedback.CopyLink}" Click="CopyLink_Click"/>
+                                <Button Classes="share" Content="{l:Tr Feedback.WhatsApp}" Click="WhatsApp_Click"/>
+                                <Button Classes="share" Content="{l:Tr Feedback.Email}" Click="Email_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Footer -->
+                <Border Background="White" BorderBrush="#EEF0F4" BorderThickness="0,1,0,0" Padding="20,12">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                        <Button x:Name="NeverButton" Classes="ghost" Content="{l:Tr Feedback.Never}"
+                                IsVisible="False" Click="NeverButton_Click"/>
+                        <Button x:Name="CloseFooterButton" Classes="ghost" Content="{l:Tr Common.Close}"
+                                Click="CloseButton_Click"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </Border>
+    </Border>
+</Window>

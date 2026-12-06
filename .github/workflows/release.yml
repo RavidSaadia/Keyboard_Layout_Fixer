@@ -45,9 +45,36 @@ jobs:
           $hash = (Get-FileHash publish/KeyboardLayoutFixer.exe -Algorithm SHA256).Hash.ToLower()
           Set-Content -Path publish/KeyboardLayoutFixer.exe.sha256 -Value $hash -NoNewline -Encoding ascii
 
+      # The release page text comes from this version's section of RELEASE_NOTES.txt
+      # ("== v1.2.3 - date ==" up to the next "== " heading). Without one, GitHub's
+      # generated list of commits is used instead.
+      - name: Release notes
+        id: notes
+        shell: pwsh
+        run: |
+          $lines = Get-Content RELEASE_NOTES.txt -Encoding utf8
+          $start = [array]::FindIndex($lines, [Predicate[string]]{ param($l) $l -match '^== v${{ steps.version.outputs.value }}( |$)' })
+          $body = @()
+          if ($start -ge 0) {
+            for ($i = $start + 1; $i -lt $lines.Count -and $lines[$i] -notmatch '^== '; $i++) { $body += $lines[$i] }
+          }
+          $text = ($body -join "`n").Trim()
+          if ($text) {
+            # Plain-text sections read well as Markdown once the headings are bold
+            $text = $text -replace '(?m)^(New|Changed|Fixed|Known issues)$', '**$1**'
+            $text += "`n`n[All release notes](https://github.com/${{ github.repository }}/blob/main/RELEASE_NOTES.txt)"
+            Set-Content -Path release-notes.md -Value $text -Encoding utf8
+            "generate=false" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Warning "No section for v${{ steps.version.outputs.value }} in RELEASE_NOTES.txt; using generated notes"
+            Set-Content -Path release-notes.md -Value "" -Encoding utf8
+            "generate=true" >> $env:GITHUB_OUTPUT
+          }
+
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             publish/KeyboardLayoutFixer.exe
             publish/KeyboardLayoutFixer.exe.sha256
-          generate_release_notes: true
+          body_path: release-notes.md
+          generate_release_notes: ${{ steps.notes.outputs.generate == 'true' }}

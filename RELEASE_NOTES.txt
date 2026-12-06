@@ -1,0 +1,158 @@
+KEYBOARD LAYOUT FIXER - RELEASE NOTES
+=====================================
+
+Newest version first. Each version lists what's New, what was Fixed, and
+Known issues. When a version is released, its section is copied to the
+GitHub release page automatically.
+
+How to add a release (for maintainers):
+  1. Write the changes under "== Unreleased ==" as you go.
+  2. Before tagging, rename that heading to "== v1.2.3 - YYYY-MM-DD =="
+     and start a new empty "== Unreleased ==" above it.
+  3. Bump <Version> in KeyboardLayoutFixer.csproj, then tag v1.2.3 and push.
+
+
+== Unreleased ==
+
+  (nothing yet)
+
+
+== v1.5.0 - 2026-12-06 ==
+
+New
+  - Feedback & share: rate the app with 1-5 stars and send a suggestion
+    straight from the app (tray menu > "Feedback & share", or the new
+    "Like the app?" card in Settings).
+  - Share the app with friends: copy the link, or send it by WhatsApp or
+    email with a short ready-made message.
+  - After 25 conversions the app asks once, in the corner and without
+    interrupting your typing, whether you'd like to rate it. "Not now"
+    asks again after 100 more; "Don't ask again" stops it. Conversions are
+    counted only on your computer and are never sent.
+  - All message windows (errors, update check results) now match
+    the app's design and are fully right-to-left in Hebrew.
+  - This release notes file. Each GitHub release page now shows that
+    version's notes.
+
+Changed
+  - Save in Settings closes the window without a "Settings saved" pop-up.
+    Apply still shows a short "Saved" note.
+  - "This copy can't update itself" now has an "Open download page"
+    button instead of a long link.
+  - Slightly smaller download.
+
+Fixed
+  - Hebrew: the "pick a modifier key" message showed its brackets in the
+    wrong order.
+
+Known issues
+  - See "Open issues / planned" at the end of this file.
+
+
+== v1.4.2 - 2026-12-03 ==
+
+Fixed
+  - Small screens: the Save / Apply / Cancel buttons at the bottom of
+    Settings were cut off, and scrolling stopped early. The window now
+    gets its size before it opens, so everything fits.
+
+
+== v1.4.1 - 2026-12-03 ==
+
+Fixed
+  - Settings is too tall on laptops: the window now fits the screen it
+    opens on (taking display scaling into account) and centers itself.
+  - Hebrew update window: the green check marks were mirrored.
+
+
+== v1.4.0 - 2026-12-03 ==
+
+New
+  - Full Hebrew version: every window, menu and message in English and
+    Hebrew, with a right-to-left layout in Hebrew. The first run follows
+    the Windows display language; after that your choice is remembered.
+  - Switch language at any time from the "עברית / English" button in the
+    Settings title bar or from the tray menu. No restart needed.
+  - "Try it" box at the end of Settings: type text and convert it with the
+    options you have selected, to see the result before saving.
+  - Apply button: saves your settings and keeps the window open.
+
+Fixed
+  - Save, Apply, Cancel and the close button seemed to disappear on hover.
+  - The checkbox tick was mirrored in Hebrew.
+  - Unexpected errors are now written to the log file to help find bugs.
+
+
+== v1.3.2 - 2026-11-24 ==
+
+New
+  - "Check for updates" in the tray menu and in Settings, to check right
+    away instead of waiting for the daily check.
+  - ( and ) are swapped between layouts, like [ and ].
+
+Changed
+  - Smaller download: the exe is trimmed and compressed.
+  - Settings open automatically the first time the app runs.
+
+Fixed
+  - A Settings button was invisible until hovered.
+
+
+== v1.3.1 - 2026-11-05 ==
+
+New
+  - New update window in the app's design, with a download progress bar
+    and a "Download manually" button if the update fails. It appears on
+    top without taking focus from what you're typing.
+
+
+== v1.3.0 - 2026-11-05 ==
+
+New
+  - Automatic updates: the app checks GitHub after startup and once a day,
+    asks before installing, verifies the download, and restarts itself.
+    Can be turned off in Settings ("Check for updates automatically").
+  - New defaults: Alt+Q shortcut, 200 character limit, uppercase letters
+    left as-is, switch keyboard language after converting, start with
+    Windows.
+
+Fixed
+  - Settings, the startup option and Disable/Enable are now always saved
+    reliably.
+
+
+== Earlier versions (1.0 - 1.2.8) - February 2026 ==
+
+  - Convert selected text between English and Hebrew keyboard layouts
+    with a global shortcut. With nothing selected, the whole text box is
+    converted.
+  - Options: shortcut keys, character limit, mixed-text handling,
+    uppercase letters, switch language after converting, run at startup,
+    disable from the tray.
+  - 1.2.8 fixed a wrong Hebrew character mapping.
+
+
+== Open issues / planned ==
+
+Known limitations
+  - Windows may show a SmartScreen "unknown publisher" warning on first
+    download, because the exe isn't code-signed yet.
+  - The shortcut can't convert text in programs running as administrator
+    unless Keyboard Layout Fixer is also run as administrator (a Windows
+    security rule).
+  - Copies built from source (with KeyboardLayoutFixer.dll next to the exe)
+    can't update themselves; download the exe from the Releases page.
+
+Planned
+  - Usage statistics in Settings (conversions, direction, characters
+    fixed), kept on your computer.
+  - Optional, off by default: send those anonymous totals to help improve
+    the app. No text is ever sent.
+  - Mac version: Avalonia already runs on macOS, but the shortcut,
+    simulated copy/paste, clipboard, keyboard-layout switch, Accessibility
+    permission, start at login, packaging, Apple signing/notarization and
+    self-update still need to be built and tested on a Mac.
+  - Code signing and a winget package (winget install KeyboardLayoutFixer).
+  - Convert only the last word, undo the last conversion, fix accidental
+    Caps Lock, and a list of apps where the shortcut is ignored.
+  - More layouts (Russian, Arabic) and automatic wrong-layout detection.

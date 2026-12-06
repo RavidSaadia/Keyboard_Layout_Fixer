@@ -1,32 +1,32 @@
 using Avalonia.Controls;
-using KeyboardLayoutFixer.Services;
-using MsBox.Avalonia;
-using MsBox.Avalonia.Dto;
-using MsBox.Avalonia.Models;
-using Icon = MsBox.Avalonia.Enums.Icon;
 
 namespace KeyboardLayoutFixer.Views
 {
     /// <summary>
-    /// Message boxes in the current UI language (localized title, text and OK button).
+    /// Message boxes in the app's design and the current UI language.
     /// </summary>
     public static class Dialogs
     {
-        public static Task ShowAsync(string title, string message, Icon icon, Window? owner = null)
+        /// <summary>
+        /// Shows a message and completes when it's closed. With an owner it's modal and centered on it.
+        /// actionLabel/actionUrl add a second button that opens the link.
+        /// </summary>
+        public static Task ShowAsync(string title, string message, DialogKind kind, Window? owner = null,
+                                     string? actionLabel = null, string? actionUrl = null)
         {
-            var box = MessageBoxManager.GetMessageBoxCustom(new MessageBoxCustomParams
-            {
-                ContentTitle = title,
-                ContentMessage = message,
-                Icon = icon,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                ButtonDefinitions = new[]
-                {
-                    new ButtonDefinition { Name = Loc.Get("Common.Ok"), IsDefault = true, IsCancel = true }
-                }
-            });
+            var window = new MessageWindow(title, message, kind, actionLabel, actionUrl);
 
-            return owner != null ? box.ShowWindowDialogAsync(owner) : box.ShowAsync();
+            if (owner is { IsVisible: true })
+            {
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                return window.ShowDialog(owner);
+            }
+
+            var closed = new TaskCompletionSource();
+            window.Closed += (_, _) => closed.TrySetResult();
+            window.Show();
+            window.Activate();
+            return closed.Task;
         }
     }
 }

@@ -4,7 +4,6 @@ using Avalonia.Interactivity;
 using KeyboardLayoutFixer.Models;
 using KeyboardLayoutFixer.Services;
 using System.Text.RegularExpressions;
-using MsBox.Avalonia.Enums;
 
 namespace KeyboardLayoutFixer.Views
 {
@@ -16,6 +15,7 @@ namespace KeyboardLayoutFixer.Views
         public event EventHandler? HotkeyChanged;
         public event EventHandler? CheckForUpdatesRequested;
         public event EventHandler? LanguageSwitchRequested;
+        public event EventHandler? FeedbackRequested;
 
         public MainWindow(SettingsManager settingsManager)
         {
@@ -132,12 +132,8 @@ namespace KeyboardLayoutFixer.Views
 
         private async void SaveButton_Click(object? sender, RoutedEventArgs e)
         {
-            if (!await SaveFormAsync())
-                return;
-
-            await Dialogs.ShowAsync(Loc.Get("Dialog.SavedTitle"), Loc.Get("Dialog.Saved"),
-                MsBox.Avalonia.Enums.Icon.Info, this);
-            this.Hide();
+            if (await SaveFormAsync())
+                this.Hide();
         }
 
         /// <summary>
@@ -166,14 +162,14 @@ namespace KeyboardLayoutFixer.Views
                 !WinCheckBox.IsChecked.GetValueOrDefault())
             {
                 await Dialogs.ShowAsync(Loc.Get("Dialog.InvalidHotkeyTitle"), Loc.Get("Dialog.NoModifier"),
-                    MsBox.Avalonia.Enums.Icon.Warning, this);
+                    DialogKind.Warning, this);
                 return false;
             }
 
             if (KeyComboBox.SelectedItem == null)
             {
                 await Dialogs.ShowAsync(Loc.Get("Dialog.InvalidHotkeyTitle"), Loc.Get("Dialog.NoKey"),
-                    MsBox.Avalonia.Enums.Icon.Warning, this);
+                    DialogKind.Warning, this);
                 return false;
             }
 
@@ -235,7 +231,7 @@ namespace KeyboardLayoutFixer.Views
             catch (Exception ex)
             {
                 await Dialogs.ShowAsync(Loc.Get("Dialog.ErrorTitle"), Loc.Get("Dialog.SaveError", ex.Message),
-                    MsBox.Avalonia.Enums.Icon.Error, this);
+                    DialogKind.Error, this);
                 return false;
             }
         }
@@ -256,6 +252,11 @@ namespace KeyboardLayoutFixer.Views
 
             TryTextBox.Text = _converter.Convert(TryTextBox.Text ?? "", mode, ReplaceCapsCheckBox.IsChecked.GetValueOrDefault());
             TryTextBox.Focus();
+        }
+
+        private void FeedbackButton_Click(object? sender, RoutedEventArgs e)
+        {
+            FeedbackRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void LanguageButton_Click(object? sender, RoutedEventArgs e)

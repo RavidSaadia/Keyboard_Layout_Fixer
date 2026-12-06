@@ -270,6 +270,29 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- FEEDBACK & SHARE CARD -->
+                        <Border Background="White" CornerRadius="10" Padding="24,18" Margin="20,8"
+                                BoxShadow="0 2 16 0 #10001446">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Classes="outline" Padding="18,8"
+                                        VerticalAlignment="Center" Margin="12,0,0,0"
+                                        Content="{l:Tr Settings.FeedbackButton}"
+                                        Click="FeedbackButton_Click"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{l:Tr Settings.FeedbackTitle}" FontSize="17" FontWeight="600" Margin="0,0,0,4">
+                                        <TextBlock.Foreground>
+                                            <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                                <GradientStop Color="#EB002C" Offset="0.01"/>
+                                                <GradientStop Color="#FF6E1E" Offset="0.67"/>
+                                            </LinearGradientBrush>
+                                        </TextBlock.Foreground>
+                                    </TextBlock>
+                                    <TextBlock Text="{l:Tr Settings.FeedbackDesc}" TextWrapping="Wrap"
+                                               FontSize="13" Foreground="{StaticResource MutedBlueGrayBrush}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
                         <!-- TRY IT CARD -->
                         <Border Background="White" CornerRadius="10" Padding="24" Margin="20,8,20,20"
                                 BoxShadow="0 2 16 0 #10001446">

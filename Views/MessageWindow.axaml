@@ -1,0 +1,183 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:KeyboardLayoutFixer.Services"
+        x:Class="KeyboardLayoutFixer.Views.MessageWindow"
+        Title="Keyboard Layout Fixer"
+        FlowDirection="{Binding FlowDirection, Source={x:Static l:Loc.Current}}"
+        Width="420" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent">
+
+    <Window.Resources>
+        <LinearGradientBrush x:Key="BrandGradient" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#EB002C" Offset="0.01"/>
+            <GradientStop Color="#FF6E1E" Offset="1.0"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="BrandGradientHover" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#D00028" Offset="0.01"/>
+            <GradientStop Color="#E8601A" Offset="1.0"/>
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="Navy" Color="#001446"/>
+        <SolidColorBrush x:Key="Muted" Color="#8899BB"/>
+        <SolidColorBrush x:Key="Surface" Color="#FAFBFC"/>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="Button.cta">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="700"/>
+            <Setter Property="Padding" Value="30,9"/>
+            <Setter Property="MinWidth" Value="96"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="{StaticResource BrandGradient}"/>
+        </Style>
+        <Style Selector="Button.cta /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrandGradient}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BoxShadow" Value="0 4 14 0 #40EB002C"/>
+        </Style>
+        <Style Selector="Button.cta:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrandGradientHover}"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.cta:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.85"/>
+        </Style>
+
+        <Style Selector="Button.ghost">
+            <Setter Property="Foreground" Value="#5A6B8C"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="600"/>
+            <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.ghost /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#F0F2F7"/>
+            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+        </Style>
+
+        <Style Selector="Button.close">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.close /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E81123"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- Icon glyphs: drawn in white on the colored circle -->
+        <Style Selector="Path.glyph">
+            <Setter Property="Stroke" Value="White"/>
+            <Setter Property="StrokeThickness" Value="3"/>
+            <Setter Property="StrokeLineCap" Value="Round"/>
+            <Setter Property="StrokeJoin" Value="Round"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </Window.Styles>
+
+    <Border Margin="12" CornerRadius="14" Background="White"
+            BoxShadow="0 8 32 0 #33001446">
+        <Border CornerRadius="14" ClipToBounds="True">
+            <StackPanel>
+
+                <Border Height="3" Background="{StaticResource BrandGradient}"/>
+
+                <!-- Title bar -->
+                <Border Height="44" Background="{StaticResource Navy}"
+                        PointerPressed="TitleBar_PointerPressed">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="close" Height="44"
+                                VerticalAlignment="Top" Click="OkButton_Click">
+                            <TextBlock Text="&#x2715;" FontSize="12"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Button>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Border Width="26" Height="26" CornerRadius="7"
+                                    Background="{StaticResource BrandGradient}">
+                                <TextBlock Text="KB" Foreground="White" FontSize="10.5" FontWeight="700"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Keyboard Layout Fixer" Foreground="White"
+                                       FontSize="13.5" FontWeight="600"
+                                       VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Body: colored icon + headline + message -->
+                <StackPanel Background="{StaticResource Surface}">
+                    <Grid Width="76" Height="76" Margin="0,22,0,0" HorizontalAlignment="Center">
+                        <Ellipse x:Name="IconHalo" Fill="#1A2F6FED"/>
+                        <Border x:Name="IconCircle" Width="52" Height="52" CornerRadius="26"
+                                Background="#2F6FED">
+                            <Grid>
+                                <!-- Info: i -->
+                                <StackPanel x:Name="InfoGlyph" IsVisible="False"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Ellipse Width="5.5" Height="5.5" Fill="White"/>
+                                    <Border Width="5" Height="17" CornerRadius="2.5" Background="White" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <!-- Success: check -->
+                                <Path x:Name="SuccessGlyph" Classes="glyph" Width="22" Height="17"
+                                      Data="M 1,8 L 7.5,14.5 L 21,1.5"/>
+                                <!-- Warning: ! -->
+                                <StackPanel x:Name="WarningGlyph" IsVisible="False"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Border Width="5" Height="17" CornerRadius="2.5" Background="White"/>
+                                    <Ellipse Width="5.5" Height="5.5" Fill="White" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <!-- Error: x -->
+                                <Path x:Name="ErrorGlyph" Classes="glyph" Width="17" Height="17"
+                                      Data="M 1,1 L 16,16 M 16,1 L 1,16"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock x:Name="HeadlineText" HorizontalAlignment="Center" TextAlignment="Center"
+                               TextWrapping="Wrap" Margin="28,10,28,0"
+                               FontSize="18" FontWeight="700" Foreground="{StaticResource Navy}"/>
+                    <SelectableTextBlock x:Name="MessageText" HorizontalAlignment="Center" TextAlignment="Center"
+                                         TextWrapping="Wrap" Margin="28,6,28,24"
+                                         FontSize="13.5" Foreground="#5A6B8C"/>
+                </StackPanel>
+
+                <!-- Footer -->
+                <Border Background="White" BorderBrush="#EEF0F4" BorderThickness="0,1,0,0" Padding="20,12">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                        <Button x:Name="ActionButton" Classes="ghost" IsVisible="False"
+                                Click="ActionButton_Click"/>
+                        <Button x:Name="OkButton" Classes="cta" Content="{l:Tr Common.Ok}"
+                                IsDefault="True" Click="OkButton_Click"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </Border>
+    </Border>
+</Window>

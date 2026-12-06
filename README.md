@@ -41,6 +41,7 @@ Right-click the tray icon:
 |---|---|
 | **Settings** | Opens the settings window (clicking the icon does the same) |
 | **Check for updates** | Checks GitHub for a newer version right now |
+| **Feedback & share** | Rate the app, send a suggestion, or share it by link, WhatsApp or email |
 | **עברית / English** | Switches the app between English and Hebrew |
 | **Disable / Enable** | Pauses or resumes the hotkey. Remembered after restart |
 | **Restart** | Restarts the app |
@@ -94,6 +95,8 @@ The app checks GitHub for a newer version about 30 seconds after it starts, and 
 - **No**: nothing changes. It asks again at the next check.
 
 To turn this off, uncheck **Check for updates automatically** in Settings. You can always download the latest version manually from the [Releases page](https://github.com/RavidSaadia/Keyboard_Layout_Fixer/releases/latest).
+
+What changed in each version, plus known issues and what's planned: [RELEASE_NOTES.txt](RELEASE_NOTES.txt).
 
 > Versions **1.2.9 and earlier** have no updater. Download 1.3.0 or newer manually once; after that, updates are automatic.
 
