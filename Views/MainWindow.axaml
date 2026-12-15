@@ -63,6 +63,31 @@
                               Padding="0,12,0,12">
                     <StackPanel>
 
+                        <!-- ON / OFF CARD (applies at once, like the tray's Disable/Enable) -->
+                        <Border Background="White" CornerRadius="10" Padding="20,16" Margin="20,8"
+                                BoxShadow="0 2 16 0 #10001446">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Ellipse x:Name="EnabledDot" Width="12" Height="12"
+                                         VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="EnabledTitle" FontSize="15" FontWeight="600"
+                                               Foreground="{StaticResource DarkNavyBrush}"/>
+                                    <TextBlock x:Name="EnabledText" FontSize="12.5" TextWrapping="Wrap"
+                                               Foreground="{StaticResource BodyTextBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <ToggleSwitch x:Name="EnabledSwitch" Grid.Column="2"
+                                              OnContent="" OffContent="" MinWidth="0"
+                                              VerticalAlignment="Center" Margin="12,0,-12,0"
+                                              IsCheckedChanged="EnabledSwitch_Changed">
+                                    <ToggleSwitch.Resources>
+                                        <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#1F9D55"/>
+                                        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#23B061"/>
+                                        <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#1A8748"/>
+                                    </ToggleSwitch.Resources>
+                                </ToggleSwitch>
+                            </Grid>
+                        </Border>
+
                         <!-- GLOBAL HOTKEY CARD -->
                         <Border Background="White" CornerRadius="10" Padding="24" Margin="20,8"
                                 BoxShadow="0 2 16 0 #10001446">
@@ -267,6 +292,85 @@
                                                    Foreground="{StaticResource BodyTextBrush}" MaxWidth="370"/>
                                     </StackPanel>
                                 </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- YOUR STATS CARD (kept on this computer only) -->
+                        <Border Background="White" CornerRadius="10" Padding="24" Margin="20,8"
+                                BoxShadow="0 2 16 0 #10001446">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Settings.StatsTitle}" FontSize="17" FontWeight="600" Margin="0,0,0,14">
+                                    <TextBlock.Foreground>
+                                        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                                            <GradientStop Color="#EB002C" Offset="0.01"/>
+                                            <GradientStop Color="#FF6E1E" Offset="0.67"/>
+                                        </LinearGradientBrush>
+                                    </TextBlock.Foreground>
+                                </TextBlock>
+
+                                <UniformGrid Columns="2" Rows="2">
+                                    <UniformGrid.Styles>
+                                        <Style Selector="Border.statTile">
+                                            <Setter Property="Background" Value="#F5F7FA"/>
+                                            <Setter Property="CornerRadius" Value="8"/>
+                                            <Setter Property="Padding" Value="14,10"/>
+                                            <Setter Property="Margin" Value="4"/>
+                                        </Style>
+                                        <Style Selector="TextBlock.statValue">
+                                            <Setter Property="FontSize" Value="22"/>
+                                            <Setter Property="FontWeight" Value="700"/>
+                                            <Setter Property="Foreground" Value="{StaticResource DarkNavyBrush}"/>
+                                        </Style>
+                                        <Style Selector="TextBlock.statLabel">
+                                            <Setter Property="FontSize" Value="12"/>
+                                            <Setter Property="Foreground" Value="{StaticResource MutedBlueGrayBrush}"/>
+                                            <Setter Property="TextWrapping" Value="Wrap"/>
+                                        </Style>
+                                    </UniformGrid.Styles>
+                                    <Border Classes="statTile">
+                                        <StackPanel>
+                                            <TextBlock x:Name="StatConversions" Classes="statValue" Text="0"/>
+                                            <TextBlock Classes="statLabel" Text="{l:Tr Stats.Conversions}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Classes="statTile">
+                                        <StackPanel>
+                                            <TextBlock x:Name="StatWeek" Classes="statValue" Text="0"/>
+                                            <TextBlock Classes="statLabel" Text="{l:Tr Stats.ThisWeek}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Classes="statTile">
+                                        <StackPanel>
+                                            <TextBlock x:Name="StatCharacters" Classes="statValue" Text="0"/>
+                                            <TextBlock Classes="statLabel" Text="{l:Tr Stats.Characters}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Classes="statTile">
+                                        <StackPanel>
+                                            <TextBlock x:Name="StatTime" Classes="statValue" Text="0"/>
+                                            <TextBlock Classes="statLabel" Text="{l:Tr Stats.TimeSaved}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+
+                                <!-- Direction split: typed in English (fixed to Hebrew) vs typed in Hebrew -->
+                                <StackPanel x:Name="DirectionPanel" Margin="4,14,4,0">
+                                    <Grid x:Name="DirectionBar" Height="8" ColumnDefinitions="*,*">
+                                        <Border x:Name="EnToHeBar" Grid.Column="0" CornerRadius="4,0,0,4"
+                                                Background="{StaticResource PrimaryGradientBrush}"/>
+                                        <Border x:Name="HeToEnBar" Grid.Column="1" CornerRadius="0,4,4,0"
+                                                Background="{StaticResource DarkNavyBrush}"/>
+                                    </Grid>
+                                    <DockPanel Margin="0,6,0,0">
+                                        <TextBlock x:Name="HeToEnText" DockPanel.Dock="Right" FontSize="12"
+                                                   Foreground="{StaticResource DarkNavyBrush}" FontWeight="600"/>
+                                        <TextBlock x:Name="EnToHeText" FontSize="12"
+                                                   Foreground="{StaticResource AccentRedBrush}" FontWeight="600"/>
+                                    </DockPanel>
+                                </StackPanel>
+
+                                <TextBlock x:Name="StatsNote" Margin="4,12,4,0" TextWrapping="Wrap"
+                                           FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"/>
                             </StackPanel>
                         </Border>
 

@@ -14,7 +14,22 @@ How to add a release (for maintainers):
 
 == Unreleased ==
 
-  (nothing yet)
+
+== v1.6.0 - 2026-12-15 ==
+
+New
+  - "Your stats" in Settings: total conversions, the last 7 days,
+    characters fixed, an estimate of the time saved, and how many
+    conversions went English -> Hebrew vs Hebrew -> English. Kept only on
+    your computer, never sent.
+  - Welcome window on first run: shows where the app lives (the tray
+    next to the clock, and the ^ arrow when Windows hides the icon) and
+    how to fix text with your hotkey.
+  - "How to use" in the tray menu opens the welcome window again.
+  - Turn the app on or off from the top of Settings, not only from the
+    tray menu. The switch and the tray's Disable/Enable stay in step.
+  - New app icon (a keycap with "א/A"), in the tray and on the exe.
+  - README: a "Where is it after I start it?" section with screenshots.
 
 
 == v1.5.0 - 2026-12-06 ==
@@ -144,9 +159,7 @@ Known limitations
     can't update themselves; download the exe from the Releases page.
 
 Planned
-  - Usage statistics in Settings (conversions, direction, characters
-    fixed), kept on your computer.
-  - Optional, off by default: send those anonymous totals to help improve
+  - Optional, off by default: send the anonymous usage totals to help improve
     the app. No text is ever sent.
   - Mac version: Avalonia already runs on macOS, but the shortcut,
     simulated copy/paste, clipboard, keyboard-layout switch, Accessibility

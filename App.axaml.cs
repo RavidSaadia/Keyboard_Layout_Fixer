@@ -31,7 +31,8 @@ namespace KeyboardLayoutFixer
 
         // Tray menu items (built in code so their text follows the UI language)
         private FeedbackWindow? _feedbackWindow;
-        private NativeMenuItem? _settingsItem, _checkUpdatesItem, _feedbackItem, _languageItem, _toggleItem, _restartItem, _exitItem;
+        private WelcomeWindow? _welcomeWindow;
+        private NativeMenuItem? _settingsItem, _checkUpdatesItem, _helpItem, _feedbackItem, _languageItem, _toggleItem, _restartItem, _exitItem;
 
         public override void Initialize()
         {
@@ -97,9 +98,14 @@ namespace KeyboardLayoutFixer
                     // Tray-only app: no main window, shutdown only on explicit request
                     desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
-                    // Open settings on first run
+                    // First run: explain where the app lives and how to use it
                     if (_settingsManager.IsFirstRun)
-                        Dispatcher.UIThread.Post(ShowSettings);
+                        Dispatcher.UIThread.Post(ShowWelcome);
+
+                    // Maintainers: "--screenshots <folder>" saves the README pictures and exits
+                    int shots = Array.IndexOf(desktop.Args ?? Array.Empty<string>(), "--screenshots");
+                    if (shots >= 0 && desktop.Args!.Length > shots + 1)
+                        Dispatcher.UIThread.Post(async () => await SaveScreenshotsAsync(desktop.Args[shots + 1]));
 
                     desktop.ShutdownRequested += (_, _) =>
                     {
@@ -328,6 +334,10 @@ namespace KeyboardLayoutFixer
                 RestoreClipboard(originalClipboard);
                 LogDebug("Clipboard restored, done");
 
+                // Usage stats for Settings (kept on this computer only)
+                settings.Stats.Record(capturedText, convertedText, DateTime.Now);
+                Dispatcher.UIThread.Post(() => _settingsWindow?.RefreshStats());
+
                 // Count it (on this computer only) for the one-time "rate it" prompt
                 if (FeedbackService.CountConversion(settings))
                 {
@@ -376,6 +386,63 @@ namespace KeyboardLayoutFixer
             await CheckForUpdatesAsync(manual: true);
         }
 
+        /// <summary>The "where is it / how to use it" window (first run and tray "How to use").</summary>
+        private void ShowWelcome()
+        {
+            if (_welcomeWindow != null)
+            {
+                _welcomeWindow.Activate();
+                return;
+            }
+
+            _welcomeWindow = new WelcomeWindow(_settingsManager.Settings.HotkeyDescription);
+            _welcomeWindow.OpenSettingsRequested += (_, _) => ShowSettings();
+            _welcomeWindow.Closed += (_, _) => _welcomeWindow = null;
+            _welcomeWindow.Show();
+            _welcomeWindow.Activate();
+        }
+
+        /// <summary>
+        /// Saves the README pictures (welcome in English and Hebrew, Settings, Feedback) as PNGs
+        /// with transparent corners, then exits. Nothing is saved to the settings file.
+        /// </summary>
+        private async Task SaveScreenshotsAsync(string folder)
+        {
+            try
+            {
+                Directory.CreateDirectory(folder);
+                string hotkey = _settingsManager.Settings.HotkeyDescription;
+                foreach (var (lang, suffix) in new[] { (Loc.English, ""), (Loc.Hebrew, "-he") })
+                {
+                    Loc.Current.SetLanguage(lang);
+                    await SaveScreenshotAsync(new WelcomeWindow(hotkey), Path.Combine(folder, $"welcome{suffix}.png"));
+                    await SaveScreenshotAsync(new MainWindow(_settingsManager), Path.Combine(folder, $"settings{suffix}.png"));
+                    await SaveScreenshotAsync(new FeedbackWindow(), Path.Combine(folder, $"feedback{suffix}.png"));
+                }
+            }
+            catch (Exception ex)
+            {
+                LogDebug($"Screenshots failed: {ex}");
+            }
+            ExitApplication();
+        }
+
+        private static async Task SaveScreenshotAsync(Window window, string path)
+        {
+            window.ShowActivated = false;
+            window.Show();
+            await Task.Delay(800);
+            double scale = window.RenderScaling;
+            var size = new PixelSize((int)Math.Ceiling(window.Bounds.Width * scale),
+                                     (int)Math.Ceiling(window.Bounds.Height * scale));
+            using (var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(size, new Vector(96 * scale, 96 * scale)))
+            {
+                bitmap.Render(window);
+                bitmap.Save(path);
+            }
+            window.Hide();
+        }
+
         private void Feedback_Click(object? sender, EventArgs e)
         {
             ShowFeedback(promptMode: false);
@@ -409,11 +476,24 @@ namespace KeyboardLayoutFixer
 
         private void Toggle_Click(object? sender, EventArgs e)
         {
+            SetEnabled(!_settingsManager.Settings.IsEnabled);
+        }
+
+        /// <summary>
+        /// Turns the hotkey on or off and saves it. Used by the tray's Disable/Enable and the
+        /// switch in Settings; both are kept in step.
+        /// </summary>
+        private void SetEnabled(bool enabled)
+        {
             var settings = _settingsManager.Settings;
-            settings.IsEnabled = !settings.IsEnabled;
-            _settingsManager.SaveSettings();
+            if (settings.IsEnabled != enabled)
+            {
+                settings.IsEnabled = enabled;
+                _settingsManager.SaveSettings();
+                LogDebug($"App {(enabled ? "enabled" : "disabled")}");
+            }
             ApplyTrayTexts();
-            LogDebug($"App {(settings.IsEnabled ? "enabled" : "disabled")}");
+            _settingsWindow?.RefreshEnabled();
         }
 
         private void Language_Click(object? sender, EventArgs e)
@@ -430,6 +510,8 @@ namespace KeyboardLayoutFixer
             _settingsManager.Settings.Language = language;
             _settingsManager.SaveSettings();
             Loc.Current.SetLanguage(language);
+            _settingsWindow?.RefreshStats();
+            _settingsWindow?.RefreshEnabled();
             LogDebug($"UI language: {language}");
         }
 
@@ -439,6 +521,8 @@ namespace KeyboardLayoutFixer
             _settingsItem.Click += Settings_Click;
             _checkUpdatesItem = new NativeMenuItem();
             _checkUpdatesItem.Click += CheckUpdates_Click;
+            _helpItem = new NativeMenuItem();
+            _helpItem.Click += (_, _) => ShowWelcome();
             _feedbackItem = new NativeMenuItem();
             _feedbackItem.Click += Feedback_Click;
             _languageItem = new NativeMenuItem();
@@ -453,6 +537,7 @@ namespace KeyboardLayoutFixer
             var menu = new NativeMenu();
             menu.Items.Add(_settingsItem);
             menu.Items.Add(_checkUpdatesItem);
+            menu.Items.Add(_helpItem);
             menu.Items.Add(_feedbackItem);
             menu.Items.Add(_languageItem);
             menu.Items.Add(new NativeMenuItemSeparator());
@@ -470,6 +555,7 @@ namespace KeyboardLayoutFixer
 
             _settingsItem.Header = Loc.Get("Tray.Settings");
             _checkUpdatesItem!.Header = Loc.Get("Tray.CheckUpdates");
+            _helpItem!.Header = Loc.Get("Tray.Help");
             _feedbackItem!.Header = Loc.Get("Tray.Feedback");
             _languageItem!.Header = Loc.Get("Lang.SwitchTo");
             _toggleItem!.Header = Loc.Get(_settingsManager.Settings.IsEnabled ? "Tray.Disable" : "Tray.Enable");
@@ -496,6 +582,7 @@ namespace KeyboardLayoutFixer
                 _settingsWindow.CheckForUpdatesRequested += async (_, _) => await CheckForUpdatesAsync(manual: true);
                 _settingsWindow.LanguageSwitchRequested += (_, _) => SwitchLanguage();
                 _settingsWindow.FeedbackRequested += (_, _) => ShowFeedback(promptMode: false);
+                _settingsWindow.EnabledChangeRequested += (_, enabled) => SetEnabled(enabled);
                 _settingsWindow.FitToScreen();
                 _settingsWindow.Show();
             }

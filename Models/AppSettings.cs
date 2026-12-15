@@ -68,12 +68,19 @@ namespace KeyboardLayoutFixer.Models
         public int RatePromptAt { get; set; } = Services.FeedbackService.FirstPromptAt;
 
         /// <summary>
+        /// Usage statistics for the "Your stats" card. Kept only on this computer, never sent.
+        /// </summary>
+        public UsageStats Stats { get; set; } = new();
+
+        /// <summary>
         /// Validates settings and resets invalid values to defaults
         /// </summary>
         public void Validate()
         {
             if (ConversionCount < 0) ConversionCount = 0;
             if (RatePromptAt < 0) RatePromptAt = 0;
+            Stats ??= new UsageStats();
+            Stats.Validate(DateTime.Now);
 
             if (!Services.Loc.IsSupported(Language))
             {

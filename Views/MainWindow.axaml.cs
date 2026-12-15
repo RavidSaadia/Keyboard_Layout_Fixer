@@ -16,6 +16,8 @@ namespace KeyboardLayoutFixer.Views
         public event EventHandler? CheckForUpdatesRequested;
         public event EventHandler? LanguageSwitchRequested;
         public event EventHandler? FeedbackRequested;
+        public event EventHandler<bool>? EnabledChangeRequested;
+        private bool _refreshingEnabled; // true while RefreshEnabled moves the switch itself
 
         public MainWindow(SettingsManager settingsManager)
         {
@@ -25,6 +27,8 @@ namespace KeyboardLayoutFixer.Views
             VersionText.Text = $"v{App.AppVersion}";
             InitializeKeyComboBox();
             LoadSettings();
+            RefreshStats();
+            RefreshEnabled();
 
             // Subscribe to checkbox changes
             CtrlCheckBox.IsCheckedChanged += HotkeyChanged_Event;
@@ -224,6 +228,7 @@ namespace KeyboardLayoutFixer.Views
                 if (hotkeyChanged)
                 {
                     HotkeyChanged?.Invoke(this, EventArgs.Empty);
+                    RefreshEnabled(); // the "on" text names the hotkey
                 }
 
                 return true;
@@ -254,9 +259,77 @@ namespace KeyboardLayoutFixer.Views
             TryTextBox.Focus();
         }
 
+        /// <summary>
+        /// Fills the "Your stats" card. Called on open, after each conversion and on a language switch.
+        /// </summary>
+        public void RefreshStats()
+        {
+            var settings = _settingsManager.Settings;
+            var stats = settings.Stats;
+            var culture = new System.Globalization.CultureInfo(Loc.Current.IsHebrew ? "he-IL" : "en-US");
+            var now = DateTime.Now;
+
+            StatConversions.Text = settings.ConversionCount.ToString("N0", culture);
+            StatWeek.Text = stats.LastSevenDays(now).ToString("N0", culture);
+            StatCharacters.Text = stats.CharactersFixed.ToString("N0", culture);
+            StatTime.Text = FormatTimeSaved(stats.TimeSaved, culture);
+
+            int en = stats.EnglishToHebrew, he = stats.HebrewToEnglish;
+            DirectionPanel.IsVisible = en + he > 0;
+            if (en + he > 0)
+            {
+                DirectionBar.ColumnDefinitions[0].Width = new Avalonia.Controls.GridLength(en, Avalonia.Controls.GridUnitType.Star);
+                DirectionBar.ColumnDefinitions[1].Width = new Avalonia.Controls.GridLength(he, Avalonia.Controls.GridUnitType.Star);
+                EnToHeBar.CornerRadius = new Avalonia.CornerRadius(4, he > 0 ? 0 : 4, he > 0 ? 0 : 4, 4);
+                HeToEnBar.CornerRadius = new Avalonia.CornerRadius(en > 0 ? 0 : 4, 4, 4, en > 0 ? 0 : 4);
+                EnToHeText.Text = $"{Loc.Get("Stats.EnToHe")}  {en.ToString("N0", culture)}";
+                HeToEnText.Text = $"{he.ToString("N0", culture)}  {Loc.Get("Stats.HeToEn")}";
+            }
+
+            StatsNote.Text = stats.Since is DateTime since
+                ? Loc.Get("Stats.Since", since.ToString("d MMMM yyyy", culture))
+                : Loc.Get("Stats.Empty");
+        }
+
+        private static string FormatTimeSaved(TimeSpan saved, System.Globalization.CultureInfo culture)
+        {
+            if (saved.TotalSeconds < 1) return "0";
+            if (saved.TotalMinutes < 1) return Loc.Get("Stats.UnderMinute");
+            if (saved.TotalHours < 1) return Loc.Get("Stats.Minutes", ((int)saved.TotalMinutes).ToString(culture));
+            return Loc.Get("Stats.Hours", saved.TotalHours.ToString("0.#", culture));
+        }
+
         private void FeedbackButton_Click(object? sender, RoutedEventArgs e)
         {
             FeedbackRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>
+        /// Shows whether the hotkey is on. Called on open, after the tray's Disable/Enable,
+        /// on a language switch and when a new hotkey is saved.
+        /// </summary>
+        public void RefreshEnabled()
+        {
+            var settings = _settingsManager.Settings;
+            bool on = settings.IsEnabled;
+
+            _refreshingEnabled = true;
+            EnabledSwitch.IsChecked = on;
+            _refreshingEnabled = false;
+
+            EnabledDot.Fill = new Avalonia.Media.SolidColorBrush(
+                Avalonia.Media.Color.Parse(on ? "#1F9D55" : "#9AA1AE"));
+            EnabledTitle.Text = Loc.Get(on ? "Settings.EnabledOn" : "Settings.EnabledOff");
+            // Word joiners keep "Alt+Q" on one line
+            EnabledText.Text = on
+                ? Loc.Get("Settings.EnabledOnText", settings.HotkeyDescription.Replace("+", "\u2060+\u2060"))
+                : Loc.Get("Settings.EnabledOffText");
+        }
+
+        private void EnabledSwitch_Changed(object? sender, RoutedEventArgs e)
+        {
+            if (_refreshingEnabled) return;
+            EnabledChangeRequested?.Invoke(this, EnabledSwitch.IsChecked == true);
         }
 
         private void LanguageButton_Click(object? sender, RoutedEventArgs e)

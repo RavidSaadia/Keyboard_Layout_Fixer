@@ -17,10 +17,25 @@ Press Alt+Q → שלום עולם
 1. Download `KeyboardLayoutFixer.exe` from the [latest release](https://github.com/RavidSaadia/Keyboard_Layout_Fixer/releases/latest).
 2. Put it somewhere permanent, e.g. `C:\Tools\KeyboardLayoutFixer.exe`.
    > With **Run at Windows startup** on (the default), Windows starts the exe from the folder it was in the last time it ran. If you move it, run it once from the new location so the startup entry is updated.
-3. Double-click it. Nothing opens: the app sits in the **system tray** (bottom right, near the clock; check the `^` overflow arrow).
+3. Double-click it. The first time, a short welcome window shows where the app lives and how to use it.
 4. Type something in the wrong layout, then press **`Alt+Q`**.
 
 No installation and no .NET runtime needed. The exe is self-contained.
+
+### Where is it after I start it?
+
+The app has no window of its own. It runs in the **system tray**, the row of small icons next to the clock: bottom right on English Windows, bottom left on Hebrew (right-to-left) Windows. Look for this icon:
+
+<img src="Assets/app-icon.png" width="32" alt="Keyboard Layout Fixer icon">
+
+- Don't see it? Click the small **`^`** arrow next to the clock. Windows hides new tray icons there.
+- To keep it in view, drag the icon from that popup onto the taskbar.
+- Click the icon to open Settings. Right-click it for the menu, including **How to use**, which shows the welcome window again.
+
+<p align="center">
+  <img src="docs/images/welcome.png" width="400" alt="Welcome window: where to find the icon and how to use it">
+  <img src="docs/images/welcome-he.png" width="400" alt="Welcome window in Hebrew">
+</p>
 
 ---
 
@@ -40,10 +55,11 @@ Right-click the tray icon:
 | Item | What it does |
 |---|---|
 | **Settings** | Opens the settings window (clicking the icon does the same) |
+| **How to use** | Shows the welcome window again: where the icon is and how to convert text |
 | **Check for updates** | Checks GitHub for a newer version right now |
 | **Feedback & share** | Rate the app, send a suggestion, or share it by link, WhatsApp or email |
 | **עברית / English** | Switches the app between English and Hebrew |
-| **Disable / Enable** | Pauses or resumes the hotkey. Remembered after restart |
+| **Disable / Enable** | Pauses or resumes the hotkey. Remembered after restart. The switch at the top of Settings does the same |
 | **Restart** | Restarts the app |
 | **Exit** | Closes the app |
 
@@ -52,6 +68,8 @@ Right-click the tray icon:
 ## Settings
 
 Open **Settings** from the tray icon, change what you want, and click **Save**.
+
+The switch at the top turns the app on or off right away (no Save needed), the same as **Disable / Enable** in the tray menu.
 
 **Language:** the app is fully available in English and Hebrew (right-to-left). On first run it follows your Windows display language; switch any time with the **עברית / English** button in the Settings title bar or in the tray menu.
 
@@ -64,6 +82,14 @@ Open **Settings** from the tray icon, change what you want, and click **Save**.
 | **Run at Windows startup** | On | Starts the app automatically when you log in |
 | **Check for updates automatically** | On | Looks for a newer version on GitHub and offers to install it (see [Updates](#updates)) |
 | **Mixed text handling** | Toggle All | See below |
+
+<p align="center">
+  <img src="docs/images/settings.png" width="420" alt="Settings window">
+</p>
+
+### Your stats
+
+The Settings window also shows how much the app has helped you: total conversions, the last 7 days, characters fixed, an estimate of the time saved, and how often you convert English → Hebrew versus Hebrew → English. The numbers are kept only on your computer, in `settings.json`, and survive updates.
 
 ### Mixed text handling
 
