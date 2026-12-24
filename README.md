@@ -31,6 +31,7 @@ The app has no window of its own. It runs in the **system tray**, the row of sma
 - Don't see it? Click the small **`^`** arrow next to the clock. Windows hides new tray icons there.
 - To keep it in view, drag the icon from that popup onto the taskbar.
 - Click the icon to open Settings. Right-click it for the menu, including **How to use**, which shows the welcome window again.
+- Closed it, or it stopped? Press **`Ctrl+Alt+K`** to start it again (it opens Settings so you can see it's running), or search for "Keyboard Layout Fixer" in the Start menu.
 
 <p align="center">
   <img src="docs/images/welcome.png" width="400" alt="Welcome window: where to find the icon and how to use it">
@@ -80,6 +81,7 @@ The switch at the top turns the app on or off right away (no Save needed), the s
 | **Convert uppercase (CAPS) letters** | Off | When off, `A–Z` are left alone and only lowercase letters are converted, so acronyms like `API` or `PR` survive |
 | **Switch keyboard language after conversion** | On | Sends `Alt+Shift` after converting so your keyboard matches the fixed text |
 | **Run at Windows startup** | On | Starts the app automatically when you log in |
+| **Start the app with a shortcut key** | On, `Ctrl+Alt+K` | Starts the app even when it's closed, for example after it stopped unexpectedly, and opens Settings. Pick any letter or digit after `Ctrl+Alt+`. The app also adds itself to the Start menu; Windows handles the key through that shortcut |
 | **Check for updates automatically** | On | Looks for a newer version on GitHub and offers to install it (see [Updates](#updates)) |
 | **Mixed text handling** | Toggle All | See below |
 
@@ -168,6 +170,7 @@ Only plain text is restored to the clipboard. If you had an image or file copied
 | Nothing converts on long text | Your text is over the **Character limit**. Raise it, or set it to `0` |
 | Language doesn't switch afterwards | The app sends `Alt+Shift`. If your Windows uses `Win+Space` or another shortcut, turn off **Switch keyboard language** |
 | App doesn't start with Windows | Make sure **Run at Windows startup** is on, then run the exe once from its current location |
+| The app closed and the tray icon is gone | Press `Ctrl+Alt+K` (or your start key from Settings), or search for "Keyboard Layout Fixer" in the Start menu. If the key does nothing right after you changed it, sign out and back in once so Windows reloads it |
 | Settings reset unexpectedly | Check that `%APPDATA%\KeyboardLayoutFixer\` is writable (some corporate profiles restrict it) |
 
 A debug log is written to `%APPDATA%\KeyboardLayoutFixer\debug.log`. Include it when reporting an issue.
@@ -178,7 +181,7 @@ A debug log is written to `%APPDATA%\KeyboardLayoutFixer\debug.log`. Include it 
 
 1. Open Settings → uncheck **Run at Windows startup** → Save
 2. Tray menu → **Exit**
-3. Delete the exe and the `%APPDATA%\KeyboardLayoutFixer\` folder
+3. Delete the exe, the `%APPDATA%\KeyboardLayoutFixer\` folder, and the Start menu shortcut `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Keyboard Layout Fixer.lnk`
 
 ---
 
@@ -222,6 +225,7 @@ Models/Hotkey*.cs, MixedTextMode  Enums
 Services/KeyboardLayoutConverter  English ↔ Hebrew character mapping
 Services/SettingsManager.cs       Load/save settings.json (atomic writes)
 Services/StartupManager.cs        "Run at Windows startup" registry entry
+Services/LaunchShortcut.cs        Start menu shortcut and its Ctrl+Alt start key
 Services/UpdateService.cs         Self-update from GitHub Releases
 tests/                            xUnit tests (dotnet test tests/KeyboardLayoutFixer.Tests)
 .github/workflows/release.yml     Builds the exe and creates a GitHub Release on version tags

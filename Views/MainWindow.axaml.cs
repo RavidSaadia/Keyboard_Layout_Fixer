@@ -26,6 +26,8 @@ namespace KeyboardLayoutFixer.Views
 
             VersionText.Text = $"v{App.AppVersion}";
             InitializeKeyComboBox();
+            foreach (var c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+                LaunchKeyComboBox.Items.Add(c.ToString());
             LoadSettings();
             RefreshStats();
             RefreshEnabled();
@@ -116,6 +118,8 @@ namespace KeyboardLayoutFixer.Views
             ReplaceCapsCheckBox.IsChecked = settings.ReplaceCaps;
             SwitchLanguageCheckBox.IsChecked = settings.SwitchLanguageAfterConvert;
             RunAtStartupCheckBox.IsChecked = settings.RunAtStartup;
+            LaunchHotkeyCheckBox.IsChecked = settings.LaunchHotkeyEnabled;
+            LaunchKeyComboBox.SelectedItem = settings.LaunchHotkeyKey;
             AutoUpdateCheckBox.IsChecked = settings.AutoUpdate;
 
             switch (settings.MixedTextMode)
@@ -177,6 +181,18 @@ namespace KeyboardLayoutFixer.Views
                 return false;
             }
 
+            // The fix hotkey and the start key can't both be Ctrl+Alt+same key
+            string launchKey = LaunchKeyComboBox.SelectedItem as string ?? LaunchShortcut.DefaultKey;
+            if (LaunchHotkeyCheckBox.IsChecked == true &&
+                CtrlCheckBox.IsChecked == true && AltCheckBox.IsChecked == true &&
+                ShiftCheckBox.IsChecked != true && WinCheckBox.IsChecked != true &&
+                KeyComboBox.SelectedItem?.ToString() == launchKey)
+            {
+                await Dialogs.ShowAsync(Loc.Get("Dialog.InvalidHotkeyTitle"), Loc.Get("Dialog.LaunchKeyClash", "Ctrl+Alt+" + launchKey),
+                    DialogKind.Warning, this);
+                return false;
+            }
+
             try
             {
                 var settings = _settingsManager.Settings;
@@ -214,6 +230,9 @@ namespace KeyboardLayoutFixer.Views
                 settings.SwitchLanguageAfterConvert = SwitchLanguageCheckBox.IsChecked.GetValueOrDefault();
                 settings.RunAtStartup = RunAtStartupCheckBox.IsChecked.GetValueOrDefault();
                 StartupManager.Apply(settings.RunAtStartup);
+                settings.LaunchHotkeyEnabled = LaunchHotkeyCheckBox.IsChecked.GetValueOrDefault();
+                settings.LaunchHotkeyKey = launchKey;
+                LaunchShortcut.Apply(settings.LaunchHotkeyEnabled, settings.LaunchHotkeyKey);
                 settings.AutoUpdate = AutoUpdateCheckBox.IsChecked.GetValueOrDefault();
 
                 if (ToggleAllRadio.IsChecked.GetValueOrDefault())

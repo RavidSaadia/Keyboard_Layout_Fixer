@@ -48,6 +48,17 @@ namespace KeyboardLayoutFixer.Models
         public bool IsEnabled { get; set; } = true;
 
         /// <summary>
+        /// Whether the Start menu shortcut has a Ctrl+Alt+key shortcut key, which starts the app
+        /// even when it isn't running
+        /// </summary>
+        public bool LaunchHotkeyEnabled { get; set; } = true;
+
+        /// <summary>
+        /// The letter or digit of the Ctrl+Alt start shortcut
+        /// </summary>
+        public string LaunchHotkeyKey { get; set; } = Services.LaunchShortcut.DefaultKey;
+
+        /// <summary>
         /// Whether to check GitHub for a newer version and offer to install it
         /// </summary>
         public bool AutoUpdate { get; set; } = true;
@@ -81,6 +92,11 @@ namespace KeyboardLayoutFixer.Models
             if (RatePromptAt < 0) RatePromptAt = 0;
             Stats ??= new UsageStats();
             Stats.Validate(DateTime.Now);
+
+            if (!Services.LaunchShortcut.IsValidKey(LaunchHotkeyKey))
+            {
+                LaunchHotkeyKey = Services.LaunchShortcut.DefaultKey;
+            }
 
             if (!Services.Loc.IsSupported(Language))
             {

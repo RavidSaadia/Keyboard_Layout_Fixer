@@ -74,6 +74,16 @@ namespace KeyboardLayoutFixer
                     // (also re-points it at the current exe if the file was moved)
                     StartupManager.Apply(_settingsManager.Settings.RunAtStartup);
 
+                    // Same for the Start menu shortcut and its Ctrl+Alt start key. Not when rendering
+                    // screenshots, which run from bin\ and would point the shortcut there.
+                    var args = desktop.Args ?? Array.Empty<string>();
+                    if (!args.Contains("--screenshots"))
+                    {
+                        var error = LaunchShortcut.Apply(_settingsManager.Settings.LaunchHotkeyEnabled,
+                                                         _settingsManager.Settings.LaunchHotkeyKey);
+                        LogDebug(error == null ? $"Start menu shortcut OK: {LaunchShortcut.ShortcutPath}" : $"Start menu shortcut failed: {error}");
+                    }
+
                     // Create platform services
                     _platformServices = PlatformServiceFactory.Create();
                     LogDebug("Platform services created");
@@ -101,6 +111,12 @@ namespace KeyboardLayoutFixer
                     // First run: explain where the app lives and how to use it
                     if (_settingsManager.IsFirstRun)
                         Dispatcher.UIThread.Post(ShowWelcome);
+                    // Started from the Start menu shortcut or its Ctrl+Alt key: show that it's running
+                    else if (args.Contains(LaunchShortcut.OpenSettingsArg))
+                    {
+                        LogDebug("Started from the shortcut, opening Settings");
+                        Dispatcher.UIThread.Post(ShowSettings);
+                    }
 
                     // Maintainers: "--screenshots <folder>" saves the README pictures and exits
                     int shots = Array.IndexOf(desktop.Args ?? Array.Empty<string>(), "--screenshots");
@@ -417,6 +433,8 @@ namespace KeyboardLayoutFixer
                     Loc.Current.SetLanguage(lang);
                     await SaveScreenshotAsync(new WelcomeWindow(hotkey), Path.Combine(folder, $"welcome{suffix}.png"));
                     await SaveScreenshotAsync(new MainWindow(_settingsManager), Path.Combine(folder, $"settings{suffix}.png"));
+                    await SaveScreenshotAsync(new MainWindow(_settingsManager), Path.Combine(folder, $"settings-startup{suffix}.png"),
+                        w => ((MainWindow)w).AutoUpdateCheckBox.BringIntoView());
                     await SaveScreenshotAsync(new FeedbackWindow(), Path.Combine(folder, $"feedback{suffix}.png"));
                 }
             }
@@ -427,11 +445,13 @@ namespace KeyboardLayoutFixer
             ExitApplication();
         }
 
-        private static async Task SaveScreenshotAsync(Window window, string path)
+        private static async Task SaveScreenshotAsync(Window window, string path, Action<Window>? prepare = null)
         {
             window.ShowActivated = false;
             window.Show();
-            await Task.Delay(800);
+            await Task.Delay(500);
+            prepare?.Invoke(window);
+            await Task.Delay(300);
             double scale = window.RenderScaling;
             var size = new PixelSize((int)Math.Ceiling(window.Bounds.Width * scale),
                                      (int)Math.Ceiling(window.Bounds.Height * scale));

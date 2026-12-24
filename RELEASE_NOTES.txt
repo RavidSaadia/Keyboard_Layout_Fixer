@@ -15,6 +15,16 @@ How to add a release (for maintainers):
 == Unreleased ==
 
 
+== v1.7.0 - 2026-12-24 ==
+
+New
+  - Start the app with a shortcut key, even when it's closed (for example
+    after it stopped unexpectedly): Ctrl+Alt+K by default, any letter or
+    digit in Settings. It opens Settings so you can see the app is running.
+  - The app now appears in the Start menu, so you can also find it by
+    searching for "Keyboard Layout Fixer".
+
+
 == v1.6.0 - 2026-12-15 ==
 
 New

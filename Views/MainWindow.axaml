@@ -198,6 +198,22 @@
                                            FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
                                            Margin="30,0,0,16" TextWrapping="Wrap"/>
 
+                                <!-- Start key: a Windows shortcut key, so it works while the app is closed -->
+                                <CheckBox x:Name="LaunchHotkeyCheckBox"
+                                          Content="{l:Tr Settings.LaunchHotkey}" Margin="0,0,0,6"/>
+                                <!-- Key names read left to right in both languages; Left alignment mirrors to the right in Hebrew -->
+                                <StackPanel Orientation="Horizontal" Margin="30,0,0,6"
+                                            FlowDirection="LeftToRight" HorizontalAlignment="Left">
+                                    <TextBlock Text="Ctrl+Alt+" FontSize="13.5" FontWeight="600"
+                                               Foreground="{StaticResource DarkNavyBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="LaunchKeyComboBox" Classes="custom" MaxDropDownHeight="200"
+                                              IsEnabled="{Binding #LaunchHotkeyCheckBox.IsChecked}"/>
+                                </StackPanel>
+                                <TextBlock Text="{l:Tr Settings.LaunchHotkeyHint}"
+                                           FontSize="12" Foreground="{StaticResource MutedBlueGrayBrush}"
+                                           Margin="30,0,0,16" TextWrapping="Wrap"/>
+
                                 <CheckBox x:Name="AutoUpdateCheckBox"
                                           Content="{l:Tr Settings.AutoUpdate}" Margin="0,0,0,2"/>
                                 <TextBlock Text="{l:Tr Settings.AutoUpdateHint}"
